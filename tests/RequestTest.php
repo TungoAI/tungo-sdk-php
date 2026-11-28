@@ -57,8 +57,8 @@ final class RequestTest extends TestCase
 
     public function testTheApiKeyNeverReachesAPublicEndpoint(): void
     {
-        $this->enqueue(['status' => 200, 'json' => self::sample('platform.list_usage_rates')]);
-        $this->client(defaultHeaders: ['X-Api-Key' => 'leak', 'Authorization' => 'Bearer leak'])->platform->listUsageRates();
+        $this->enqueue(['status' => 200, 'json' => self::sample('verification.list_keys')]);
+        $this->client(defaultHeaders: ['X-Api-Key' => 'leak', 'Authorization' => 'Bearer leak'])->verification->listKeys();
         $headers = $this->onlyRequest()['headers'];
         self::assertArrayNotHasKey('x-api-key', $headers);
         self::assertArrayNotHasKey('authorization', $headers);
@@ -66,9 +66,9 @@ final class RequestTest extends TestCase
 
     public function testAPublicEndpointWorksWithoutAnApiKey(): void
     {
-        $this->enqueue(['status' => 200, 'json' => self::sample('platform.list_usage_rates')]);
+        $this->enqueue(['status' => 200, 'json' => self::sample('verification.list_keys')]);
         $client = new TungoClient(baseUrl: $this->mock->url);
-        $client->platform->listUsageRates();
+        $client->verification->listKeys();
         self::assertCount(1, $this->requests());
     }
 
@@ -93,10 +93,10 @@ final class RequestTest extends TestCase
         $client = new TungoClient();
         $this->enqueue(
             ['status' => 200, 'json' => self::sample('companies.get')],
-            ['status' => 200, 'json' => self::sample('platform.get_account')],
+            ['status' => 200, 'json' => self::sample('workspaces.get_balance')],
         );
         $client->companies->get();
-        $client->platform->getAccount();
+        $client->workspaces->getBalance();
         $requests = $this->requests();
         self::assertCount(2, $requests, 'TUNGO_BASE_URL was ignored');
         self::assertSame('tg_env_key', $requests[0]['headers']['x-api-key'] ?? null);

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Tungo\Sdk\Resource;
 
 use Tungo\Sdk\ApiResponse;
+use Tungo\Sdk\DownloadedFile;
 use Tungo\Sdk\Error\TungoError;
 use Tungo\Sdk\Internal\Engine;
 use Tungo\Sdk\Internal\Json;
@@ -18,6 +19,7 @@ use Tungo\Sdk\Model\ApproveRequest;
 use Tungo\Sdk\Model\BatchApproveJob;
 use Tungo\Sdk\Model\BatchApproveRequest;
 use Tungo\Sdk\Model\BatchApproveResponse;
+use Tungo\Sdk\Model\GetCompanyProposalExportFormat;
 use Tungo\Sdk\Model\ListCompanyProposalsApprovalRequested;
 use Tungo\Sdk\Model\ProposalApprovalRequestBody;
 use Tungo\Sdk\Model\ProposalApprovalRequestResult;
@@ -311,6 +313,38 @@ final class ProposalsResource
             $options,
             ProposalDecision::fromValue(...),
             'ProposalDecision',
+        );
+    }
+
+    /**
+     * Скачать документ файлом
+     *
+     * GET /v1/companies/{co}/proposals/{id}/export (permission: company.read)
+     *
+     * Returns the downloaded file: its bytes, the name from Content-Disposition, the content type and the HTTP details.
+     *
+     * @param string $id Номер предложения внутри компании: P- и шесть цифр (P-000123). У двух компаний номера могут совпадать
+     * @param GetCompanyProposalExportFormat|string|null $format Формат файла: xlsx — Excel (все листы); csv — первый лист (UTF-8 с BOM, разделитель — точка с запятой); pdf — все листы разделами на A4 (application/pdf, шрифт вложен: кириллица и казахские буквы). По умолчанию xlsx
+     * @param string|null $companyId company id (co_...); the client's default company when null
+     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
+     *
+     * @throws TungoError
+     */
+    public function export(
+        string $id,
+        GetCompanyProposalExportFormat|string|null $format = null,
+        ?string $companyId = null,
+        ?RequestOptions $options = null,
+    ): DownloadedFile
+    {
+        return $this->engine->download(
+            new Operation(
+                'GET',
+                '/v1/companies/' . $this->engine->company($companyId) . '/proposals/' . Url::segment($id, 'id') . '/export',
+                query: [['format', $format]],
+                accept: '*/*',
+            ),
+            $options,
         );
     }
 

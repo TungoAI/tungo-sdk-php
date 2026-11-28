@@ -85,8 +85,6 @@ use Tungo\Sdk\Model\WebhookEventBatchFailed;
 use Tungo\Sdk\Model\WebhookEventChatTurnCompleted;
 use Tungo\Sdk\Model\WebhookEventEsfIncomingReceived;
 use Tungo\Sdk\Model\WebhookEventOnecConnectionChanged;
-use Tungo\Sdk\Model\WebhookEventPaymentFailed;
-use Tungo\Sdk\Model\WebhookEventPaymentSucceeded;
 use Tungo\Sdk\Model\WebhookEventPing;
 use Tungo\Sdk\Model\WebhookEventPlatformBalanceExhausted;
 use Tungo\Sdk\Model\WebhookEventPlatformBalanceLow;
@@ -538,8 +536,6 @@ final class Unions
                 'chat.turn.completed' => WebhookEventChatTurnCompleted::fromValue($object, $path),
                 'esf.incoming.received' => WebhookEventEsfIncomingReceived::fromValue($object, $path),
                 'onec.connection.changed' => WebhookEventOnecConnectionChanged::fromValue($object, $path),
-                'payment.failed' => WebhookEventPaymentFailed::fromValue($object, $path),
-                'payment.succeeded' => WebhookEventPaymentSucceeded::fromValue($object, $path),
                 'ping' => WebhookEventPing::fromValue($object, $path),
                 'platform.balance_exhausted' => WebhookEventPlatformBalanceExhausted::fromValue($object, $path),
                 'platform.balance_low' => WebhookEventPlatformBalanceLow::fromValue($object, $path),

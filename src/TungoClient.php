@@ -50,13 +50,11 @@ final class TungoClient
     /** Seconds the wait helpers (waitForRun, waitForBatch, runScenarioAndWait) wait before PollTimeoutError. */
     public const DEFAULT_WAIT_TIMEOUT = 600.0;
 
-    /** Организации (workspace), доступные ключу API */
+    /** Организации (workspace), доступные ключу API, и остаток баланса платформы */
     public readonly Resource\WorkspacesResource $workspaces;
     /** Компании организации и их карточки */
     public readonly Resource\CompaniesResource $companies;
-    /** Баланс платформы, книга движений, отчёты о расходе, лимиты, аудит и тарифы моделей */
-    public readonly Resource\PlatformResource $platform;
-    /** Сведения о текущем ключе API и статистика его расхода */
+    /** Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут */
     public readonly Resource\ApiKeysResource $apiKeys;
     /** Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи */
     public readonly Resource\WebhooksResource $webhooks;
@@ -78,8 +76,6 @@ final class TungoClient
     public readonly Resource\AutomationsResource $automations;
     /** Публичная проверка электронной подписи документов Tungo: по коду, по файлу, по блоку QR и ключи подписи (без ключа API) */
     public readonly Resource\VerificationResource $verification;
-    /** Публичный список загрузок: расширение 1С и Tungo Connector (без ключа API) */
-    public readonly Resource\ReleasesResource $releases;
     private readonly Engine $engine;
     private readonly ?Secret $webhookSecret;
     private readonly string $baseUrl;
@@ -189,7 +185,6 @@ final class TungoClient
         );
         $this->workspaces = new Resource\WorkspacesResource($this->engine);
         $this->companies = new Resource\CompaniesResource($this->engine);
-        $this->platform = new Resource\PlatformResource($this->engine);
         $this->apiKeys = new Resource\ApiKeysResource($this->engine);
         $this->webhooks = new Resource\WebhooksResource($this->engine);
         $this->chat = new Resource\ChatResource($this->engine);
@@ -201,7 +196,6 @@ final class TungoClient
         $this->onec = new Resource\OnecResource($this->engine);
         $this->automations = new Resource\AutomationsResource($this->engine);
         $this->verification = new Resource\VerificationResource($this->engine);
-        $this->releases = new Resource\ReleasesResource($this->engine);
     }
 
     /**

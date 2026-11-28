@@ -32,7 +32,6 @@ use Tungo\Sdk\Model\AutomationScenarioSaved;
 use Tungo\Sdk\Model\AutomationState;
 use Tungo\Sdk\Model\AutomationStateInput;
 use Tungo\Sdk\Model\CompanyAutonomy;
-use Tungo\Sdk\Model\CompanyAutonomyInput;
 use Tungo\Sdk\Model\ListCompanyAutomationsHooksResponse;
 use Tungo\Sdk\Model\ListCompanyAutomationsRunsResponse;
 use Tungo\Sdk\Model\ListCompanyAutomationsScenariosResponse;
@@ -1264,60 +1263,6 @@ final class AutomationsResource
             new Operation(
                 'GET',
                 '/v1/companies/' . $this->engine->company($companyId) . '/autonomy',
-            ),
-            $options,
-            CompanyAutonomy::fromValue(...),
-            'CompanyAutonomy',
-        );
-    }
-
-    /**
-     * Изменить доверие ИИ в компании
-     *
-     * PUT /v1/companies/{co}/autonomy (permission: workspace owner/admin (поднять) | automations.manage (снизить))
-     *
-     * @param CompanyAutonomyInput $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return CompanyAutonomy
-     *
-     * @throws TungoError
-     */
-    public function putAutonomy(
-        CompanyAutonomyInput $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): CompanyAutonomy
-    {
-        return $this->putAutonomyWithResponse($body, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Изменить доверие ИИ в компании
-     *
-     * PUT /v1/companies/{co}/autonomy (permission: workspace owner/admin (поднять) | automations.manage (снизить))
-     *
-     * @param CompanyAutonomyInput $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<CompanyAutonomy>
-     *
-     * @throws TungoError
-     */
-    public function putAutonomyWithResponse(
-        CompanyAutonomyInput $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'PUT',
-                '/v1/companies/' . $this->engine->company($companyId) . '/autonomy',
-                body: Json::encode($body),
-                contentType: 'application/json',
             ),
             $options,
             CompanyAutonomy::fromValue(...),

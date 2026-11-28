@@ -12,6 +12,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Tungo\Sdk\ApiResponse;
 use Tungo\Sdk\Cancellation;
+use Tungo\Sdk\DownloadedFile;
 use Tungo\Sdk\Error\ApiError;
 use Tungo\Sdk\Error\CancelledError;
 use Tungo\Sdk\Error\ConfigError;
@@ -132,6 +133,27 @@ final class Engine
             $response->getStatusCode(),
             $headers,
             $body,
+            Headers::first($headers, 'x-request-id'),
+            RateLimit::fromHeaders($headers),
+        );
+    }
+
+    /**
+     * Sends an operation whose success response is a file: the body is kept
+     * as bytes, never decoded. Errors are decoded from the JSON envelope as for
+     * every other call.
+     */
+    public function download(#[\SensitiveParameter] Operation $operation, ?RequestOptions $options): DownloadedFile
+    {
+        [$response, $body] = $this->exchange($operation, $options, false);
+        $headers = Headers::fromMessage($response);
+
+        return new DownloadedFile(
+            $body,
+            ContentDisposition::filename(Headers::first($headers, 'content-disposition')),
+            Headers::first($headers, 'content-type'),
+            $response->getStatusCode(),
+            $headers,
             Headers::first($headers, 'x-request-id'),
             RateLimit::fromHeaders($headers),
         );

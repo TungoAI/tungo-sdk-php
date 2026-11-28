@@ -3,9 +3,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo02.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" />
-  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" width="240" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-php/main/.github/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-php/main/.github/logo.svg" />
+  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/tungo-sdk-php/main/.github/logo.svg" width="240" />
 </picture>
 
 # PHP үшін Tungo SDK
@@ -18,7 +18,7 @@
 
 [English](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.md) · [Русский](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.ru.md) · **Қазақша**
 
-[tungo.kz](https://tungo.kz) · [Жылдам бастау](#жылдам-бастау) · [API анықтамалығы](#api-анықтамалығы) · [Өзгерістер тарихы](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) · [Өтініштер](https://github.com/TungoAI/tungo-sdk-php/issues)
+[tungo.kz](https://tungo.kz) · [Жылдам бастау](#жылдам-бастау) · [API анықтамалығы](#api-анықтамалығы) · [Өзгерістер тарихы](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) · [Қолдау](https://app.tungo.kz)
 
 </div>
 
@@ -28,17 +28,17 @@ Tungo платформасының API-іне (`https://api.tungo.kz`) арна�
 
 Кітапхана API-дің OpenAPI келісімшартынан жасалады, сондықтан оның әдістері мен модельдері өзі жиналған келісімшартқа әрдайым сәйкес келеді.
 
-> Тек осы тілге қатысты ескертпелері бар толық нұсқа — [ағылшынша README](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.md) файлында.
-
 ## Талаптар
 
-Қолдау көрсетілетін нұсқалар мен тәуелділіктер [ағылшынша README](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.md#requirements) файлында келтірілген.
+PHP 8.2 немесе одан жаңа нұсқа (64 биттік), `curl` және `json` кеңейтімдерімен. Кітапхана PSR HTTP интерфейстеріне (`psr/http-client`, `psr/http-factory`, `psr/http-message`), `php-http/discovery` және `nyholm/psr7` пакеттеріне тәуелді; ол PHP 8.2, 8.3, 8.4 және 8.5 нұсқаларында тексеріледі.
 
 ## Орнату
 
 ```bash
 composer require tungo/sdk
 ```
+
+`php-http/discovery` міндетті емес Composer плагинімен бірге жеткізіледі. Composer оны қосу-қоспауды сұрайды; SDK екі жағдайда да жұмыс істейді, сондықтан интерактивті емес орнатуда `composer config allow-plugins.php-http/discovery false` арқылы алдын ала жауап беруге болады.
 
 ## Жылдам бастау
 
@@ -107,6 +107,15 @@ if ($response->rateLimit !== null) {
 $client->close();
 ```
 
+Сұрауларды қосылымын қайта пайдаланатын, күту уақытын сақтайтын және ағындарды біртіндеп беретін кіріктірілген curl транспорты жібереді. Оның орнына кез келген PSR-18 клиентін қолдану үшін `httpClient` беріңіз.
+
+- Guzzle клиенті өңдегішіне қарамастан әр сұраудың күту уақытын сақтайды, қайта бағыттауларға ешқашан ілеспейді және ағын оқиғаларын келген бойда береді. Guzzle кітапханасының stream өңдегішімен (`allow_url_fopen` қосулы тұрғанда әдепкі клиент ағындар үшін соны қолданады) бос тұру уақыты мен тоқтату дәл жұмыс істейді. Guzzle кітапханасының curl өңдегіштерімен (анық көрсетілген `CurlHandler` немесе `CurlMultiHandler`, не болмаса `allow_url_fopen` өшірулі кездегі кез келген әдепкі клиент) бос тұру уақыты бүтін секундқа дейін жоғары қарай дөңгелектенеді және шамамен бес секунд кешігіп іске қосылады, тоқтату келесі деректер келгенде ғана байқалады, ал PHP 8.2 мен 8.3 нұсқаларында ерте тастап кеткен ағын бірден емес, `$stream->close()` арқылы, келесі сұрау кезінде немесе скрипт соңында жабылады (PHP 8.4 және одан жаңа нұсқалар оны бірден жабады). Жауапты буферлейтін өз өңдегішіңіз оқиғаларды жауап толық келгенде ғана береді; ол curl өңдегішін орап тұрса, мұны `transport: new GuzzleTransport($guzzle, curlHandler: true)` арқылы көрсетіңіз.
+- Кез келген басқа PSR-18 клиентінде күту уақыты мен қайта бағыттауларды сол клиенттің өзінде баптау керек, тоқтату тек сұраулар арасында тексеріледі, ал жауаптарды буферлейтін клиент ағын оқиғаларын жауап аяқталғанда ғана береді.
+
+`transport` параметрі `Tungo\Sdk\Transport\Transport` интерфейсін өзіңіз іске асырған нұсқаны қабылдайды. PSR-17 фабрикаларын `php-http/discovery` табады немесе оларды анық беруге болады.
+
+Тоқтату кооперативті: SDK желіні, қайталау кідірісін немесе күйді қайта сұрауды (poll) күтіп тұрғанда `Tungo\Sdk\CancellationToken` (немесе өзіңіздің `Cancellation`) тексеріліп отырады және `CancelledError` қатесін тудырады.
+
 ## Қателер
 
 Кез келген ақау — SDK-ның негізгі қатесінің ішкі түрі. HTTP қатесі бар жауап API қатесіне айналады: оның түрі жауап денесіндегі `error.type` өрісі бойынша, ал дене API-дің стандартты қатесі болмаса, HTTP күйі бойынша таңдалады:
@@ -159,6 +168,12 @@ try {
 }
 ```
 
+Барлық қате кластары `Tungo\Sdk\Error` ішінде орналасқан: `ApiError` және оның `InvalidRequestError`, `AuthenticationError`, `PaymentRequiredError`, `PermissionError`, `NotFoundError`, `ConflictError`, `GoneError`, `LimitError`, `ServerError` (`api_error`) және `UnavailableError` кластары; `ConnectionError`, `TimeoutError` (күту көмекшілері үшін `PollTimeoutError`), `DecodeError`, `ConfigError`, `ValidationError`, `CancelledError`, `PaginationError` және `WebhookVerificationError`. `ApiError::$extra` қате объектісінің басқа барлық қасиеттерін сақтайды, мысалы, `resets_at` немесе `permission`.
+
+`DecodeError` API сәтті күймен жауап бергенін, бірақ дене келісімшарт уәде еткендей емес екенін білдіреді (JSON емес, соңына дейін келмеген, міндетті өріс жоқ). Сұраудың өзі қабылданып, орындалды, сондықтан осы себепті жазу операциясын қайталамаңыз: сервердің не істегенін `$e->status`, `$e->requestId` және `$e->body` (бастапқы жауап) көрсетеді. SDK оны ешқашан қайталамайды. Чат айналымы `200` жауабының ішінде де сәтсіз болуы мүмкін: `ask()` айналымның `errors` тізіміндегі бірінші жазбаны сәйкес `ApiError` ретінде тудырады (`->errors` тізімін өзіңіз оқу үшін `throwOnError: false` беріңіз), дәл `accumulate()` ағын үшін істейтіндей.
+
+Ерекшеліктер ешқашан API кілтін алып жүрмейді: сұрау оларға тіркелмейді, кілтті ұстайтын аргументтер `#[\SensitiveParameter]` деп белгіленген, ал HTTP клиентіңіздің ерекшелігі (онда сұрау бар) `getPrevious()` ішінде қысқаша сипаттамамен алмастырылады.
+
 ## Қайталаулар және күту уақыты
 
 Сұрау байланыс қателерінде, күту уақыты біткенде және 408, 429, 500, 502, 503, 504 күйлерінде 2 ретке дейін қайталанады (барлығы 3 әрекет), бірақ тек қайталау қауіпсіз болғанда: `GET`, `HEAD`, `PUT` және `DELETE` сұраулары, сондай-ақ келісімшарты `Idempotency-Key` тақырыбын жариялайтын операциялардың `POST` пен `PATCH` сұраулары. Олар үшін SDK кездейсоқ кілтті өзі жасап, оны барлық әрекетте қолданады; өз кілтіңізді беруге болады. Басқа операциялар кілтті, тіпті берілгенін де, жібермейді: API оны онда ескермейді.
@@ -188,6 +203,8 @@ $run = $client->automations->cancelRun('run_01h455vb4pex5vsknk084sn02q', options
 echo 'run ', $run->id, ' cancel requested: ', $run->cancelRequested ? 'yes' : 'no', PHP_EOL;
 ```
 
+Клиенттің `retryBaseDelay` және `retryMaxDelay` параметрлері кідірісті өзгертеді. Нөлдік немесе өткен уақытты көрсететін `Retry-After` «бірден» дегенді білдірмейді: есептелген кідіріс қолданылады. Guzzle-ден басқа PSR-18 клиентінде сол клиенттің өз күту уақыты қолданылады.
+
 ## Беттеп шығару
 
 Тізімдер курсор арқылы беріледі (`{ data, next_cursor }`). Қарапайым әдіс бір типтелген бетті қайтарады: ол келесі беттің бар-жоғын біледі және оны сұрай алады. Автоматты парақтайтын нұсқа — жалқау итератор: келесі бетті тек қажет болғанда сұрайды, сүзгілеріңізді сақтайды және сіз аралауды тоқтатқан бойда сұрауды доғарады.
@@ -213,6 +230,8 @@ foreach ($client->proposals->listAll(limit: 50, status: 'previewed') as $proposa
     }
 }
 ```
+
+`Page` итерацияланады және санауға болады; `$page->body` — бүкіл типтелген жауап, ал `$page->response` ішінде күй, тақырыптар, сұрау идентификаторы және сұраулар лимиті бар. API бұрын қайтарған курсорды қайта қайтарғанда `...All()` шексіз айналмай, `PaginationError` тудырады.
 
 ## Ағынды беру
 
@@ -245,6 +264,29 @@ $result = $client->chat
     ->createStream(new ChatMessageRequest(message: 'Итог одной строкой'))
     ->accumulate();
 echo $result->text, PHP_EOL;
+```
+
+`chat->listEvents()`, `feed->listEvents()` және `batches->listEvents()` бірдей ағын түрін қайтарады; байланыс үзілгеннен кейін ағынды жалғастыру үшін `lastEventId:` беріңіз. `rawEvents()` оқиғаларды келген күйінде (атауы, деректері, id, retry) береді. Бос тұру уақыты — 120 с, оны клиентке (`streamIdleTimeout`) немесе жеке сұрауға (`RequestOptions::$idleTimeout`) орнатуға болады.
+
+Айналым тек оның `done` оқиғасы келгенде ғана толық болады. Ағын онсыз аяқталса, оқиғалар бойынша цикл жай ғана аяқталады, бірақ `accumulate()` жарты жауапты қайтармай, `DecodeError` қатесін тудырады ("stream ended before completion", осы уақытқа дейін алынған мәтін `$e->body` ішінде болады). Ағынды шақыруға келген, `text/event-stream` емес `2xx` жауабы да `DecodeError` тудырады. Бұл ережеден тыс жағдай — қайталанған `Idempotency-Key` үшін API қайта беретін аяқталған чат айналымы (`Idempotent-Replayed: true` бар `application/json`): оның сақталған нәтижесі сол айналымның оқиғалары ретінде келеді және `next` (бар болса, қосымша сұрақтар мен келесі әрекет) және `done` оқиғаларымен аяқталады.
+
+## Файлдарды жүктеп алу
+
+Файлмен жауап беретін операциялар (`chat.download_file` — ЖИ жинаған Excel, Word, PDF және CSV файлдары; `proposals.export` және `batches.export` — xlsx, csv немесе pdf) жүктелген файлды қайтарады: оның байттарын, `Content-Disposition` тақырыбындағы файл атауын (бар болса UTF-8 `filename*`, әйтпесе `filename`; сервер атау жібермесе, атау болмайды) және `Content-Type`. Файл толығымен жадқа оқылады. Қателер, қайталаулар және күту уақыты басқа сұраулардағыдай. Файл атауы — сервердің ұсынысы, қауіпсіз жол емес: одан тексерусіз жол құрастырмаңыз.
+
+```php
+use Tungo\Sdk\Model\GetCompanyProposalExportFormat;
+use Tungo\Sdk\TungoClient;
+
+$client = new TungoClient(companyId: 'co_01h455vb4pex5vsknk084sn02q');
+
+// The file is held in memory: its bytes, the name from Content-Disposition and the content type.
+$file = $client->proposals->export('P-000123', format: GetCompanyProposalExportFormat::Pdf);
+
+// The name comes from the server: keep only its last segment before using it as a path.
+$path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . basename($file->filename ?? 'proposal.pdf');
+file_put_contents($path, $file->content);
+echo 'saved ', $file->size(), ' bytes (', $file->contentType ?? 'unknown type', ') to ', $path, PHP_EOL;
 ```
 
 ## Вебхуктар
@@ -290,6 +332,10 @@ $valid = TungoWebhooks::verifyHookSignature('{"order_id":1532}', 'sha256=...', '
 echo $valid ? 'valid' : 'invalid', PHP_EOL;
 ```
 
+`TungoWebhooks::verifyWebhook()` — статикалық әдіс түріндегі дәл сол тексеру. SDK-ның осы нұсқасы білмейтін түрдегі оқиға `WebhookEventUnknown` ретінде қайтарылады. Бос емес `type` өрісі бар JSON объектісі болып табылмайтын дене `invalid_payload` себебімен қабылданбайды: оның қайта жеткізілуін қаламасаңыз, оған `2xx` жауабын беріңіз. Қолтаңбасы жарамды, бірақ деректері SDK-ның осы нұсқасының келісімшартына сәйкес келмейтін оқиға (міндетті өріс жоқ, мәннің түрі қате) SDK білмейтін түр сияқты, бастапқы түрімен және барлық деректерімен бірге `WebhookEventUnknown` ретінде қайтарылады.
+
+`sendHook()` әдісінің `Idempotency-Key` мәні — сұрау параметрлеріндегі кілт, ол болмаса `eventId`, ол да болмаса кездейсоқ UUID, сондықтан API қайталанған оқиға идентификаторының телнұсқаларын алып тастайды.
+
 ## Ақша
 
 API сомаларды тиынмен (теңгенің 1/100 бөлігі) 64 биттік бүтін сандар түрінде береді. Ақша функциялары ондық жолдар мен дәл ондық мәндерді бөлшек сандардың қателігінсіз тиынға айналдырады, жартыны нөлден әрі қарай дөңгелектейді (`"1.005"` → `101`) және тиынды көрсету үшін пішімдейді (`4500000` → `45 000,00 ₸`). Жарамсыз енгізу типтелген қате тудырады.
@@ -312,27 +358,53 @@ try {
 }
 ```
 
+`toTiyn()` сондай-ақ `int` (бүтін теңге) және `float` қабылдайды; бөлшек сан кері түрлендіруде өзгермейтін ең қысқа ондық түрі арқылы түрлендіріледі, сондықтан `1.005` PHP-дің кез келген нұсқасында `101` береді.
+
+## Модельдер
+
+Сұраулар мен жауаптар — `Tungo\Sdk\Model` ішіндегі `final readonly` кластар: олар аталған аргументтермен құрылады және әр әдіс оларды қайтарады:
+
+- `Model::fromArray($array)` декодталған JSON-нан модель құрады; `->toArray()` және `json_encode($model)` желілік пішінді қайтарады.
+- Санамалар — backed enum. Enum түріндегі қасиет enum жағдайын, ал API SDK-ның бұл нұсқасы білмейтін мән жіберсе, бастапқы жолды сақтайды, сондықтан жаңа мәндер декодтауды ешқашан бұзбайды.
+- Дискриминаторлы біріктірулер — әр вариантқа бір кластан жүзеге асырылатын интерфейстер (`ChatEvent`, `WebhookEvent`, ...), сондай-ақ болашақ варианттарға арналған `...Unknown` класы. Басқа біріктірулер — PHP-дің кіріктірілген union түрлері.
+- Жауаптың белгісіз қасиеттері еленбейді. Бүтін сандар 64 биттік және ешқашан float арқылы өтпейді. Күндер RFC 3339 жолдары күйінде қалады.
+- Міндетті емес қасиетке анық `null` жіберу үшін (PATCH семантикасы) оның желілік атауын `explicitNulls` ішінде көрсетіңіз: `new WebhookEndpointPatch(explicitNulls: ['channels'])`. Бос массив `[]` ретінде жіберіледі.
+
+## Ұзақ операцияларға арналған көмекші әдістер
+
+```php
+// Start a scenario and wait for its run; PollTimeoutError after 120 s.
+$run = $client->runScenarioAndWait('scn_01h455vb4pex5vsknk084sn02q', timeout: 120.0);
+
+// Or wait for something that is already running.
+$run = $client->waitForRun('run_01h455vb4pex5vsknk084sn02q');
+$job = $client->waitForBatch('bat_01h455vb4pex5vsknk084sn02q', timeout: 600.0);
+
+// Upload a bank statement to be parsed into proposals.
+$job = $client->uploadBankStatement('statement.txt', (string) file_get_contents('statement.txt'), isPlainText: true);
+```
+
+Күту көмекші әдістері 1 с-тан 5 с-қа дейін өсетін үзіліспен мезгіл-мезгіл сұрау жіберіп тұрады және мерзім өткенде `Tungo\Sdk\Error\PollTimeoutError` (`TimeoutError` түрі) қатесін тудырады: `timeout`, әдепкі бойынша 600 с (`TungoClient::DEFAULT_WAIT_TIMEOUT`). Сұрау параметрлеріндегі тоқтату іске қосылғанда `CancelledError` тудырылады.
+
 ## API анықтамалығы
 
-Tungo платформасы API-інің келісімшартынан жасалған: **ресурстар — 15, әдістер — 100, вебхук оқиғаларының түрлері — 22**.
+Tungo платформасы API-інің келісімшартынан жасалған: **ресурстар — 13, әдістер — 83, вебхук оқиғаларының түрлері — 20**.
 
 | Ресурс | Сипаттама | Әдістер |
 | --- | --- | --- |
-| `$client->workspaces` | API кілтіне қолжетімді ұйымдар (workspace) | `list` |
+| `$client->workspaces` | API кілтіне қолжетімді ұйымдар (workspace) және платформа балансының қалдығы | `list` · `getBalance` |
 | `$client->companies` | Ұйымның компаниялары және олардың карточкалары | `list` · `get` |
-| `$client->platform` | Платформа балансы, қозғалыстар кітабы, шығын есептері, лимиттер, аудит және модельдер тарифтері | `listUsageRates` · `getAccount` · `getAudit / getAuditAll` · `getLedger / getLedgerAll` · `listLimits` · `listRequests / listRequestsAll` · `getUsage` |
-| `$client->apiKeys` | Ағымдағы API кілті туралы мәлімет және оның шығын статистикасы | `getCurrent` · `getCurrentUsage` · `getUsage` |
-| `$client->webhooks` | Ұйымның шығыс вебхуктары (Svix): мекенжайлар, оқиғалар каталогы, жеткізулер және қолтаңбаны тексеру | `listEndpoints / listEndpointsAll` · `createEndpoint` · `getEndpoint` · `updateEndpoint` · `deleteEndpoint` · `listEndpointAttempts / listEndpointAttemptsAll` · `rotateEndpointSecret` · `testEndpoint` · `listEventTypes` · `listMessages / listMessagesAll` · `listMessageAttempts / listMessageAttemptsAll` · `resendMessage` · `getUsage` |
-| `$client->chat` | ЖИ-бухгалтермен диалогтар: сұрақтар, ағынды чат (SSE), токендерді санау және тарих | `list / listAll` · `create / createStream` · `countTokens` · `listFiles / listFilesAll` · `listMentions` · `getRatingOptions` · `listSuggestions` · `createUpload` · `deleteUpload` · `putUploadPart` · `get` · `update` · `delete` · `answer / answerStream` · `listEvents` · `rateMessage` · `deleteMessageRating` · `rate` · `dismissRating` · `stop` · `translateThinking` |
-| `$client->proposals` | ЖИ-бухгалтер ұсынған құжаттар: қарау, 1С-ке жазуды мақұлдау және қабылдамау | `list / listAll` · `approveBatch` · `get` · `approve` · `reject` · `requestApproval` |
+| `$client->apiKeys` | Ағымдағы API кілті: құқықтары, мерзімі, айдағы шығыны және шақырулар неге өтпейтіні | `getCurrent` |
+| `$client->webhooks` | Ұйымның шығыс вебхуктары (Svix): мекенжайлар, оқиғалар каталогы, жеткізулер және қолтаңбаны тексеру | `listEndpoints / listEndpointsAll` · `createEndpoint` · `getEndpoint` · `updateEndpoint` · `deleteEndpoint` · `listEndpointAttempts / listEndpointAttemptsAll` · `rotateEndpointSecret` · `testEndpoint` · `listEventTypes` · `listMessages / listMessagesAll` · `listMessageAttempts / listMessageAttemptsAll` · `resendMessage` |
+| `$client->chat` | ЖИ-бухгалтермен диалогтар: сұрақтар, ағынды чат (SSE), токендерді санау және тарих | `list / listAll` · `create / createStream` · `countTokens` · `listFiles / listFilesAll` · `createUpload` · `deleteUpload` · `putUploadPart` · `get` · `delete` · `answer / answerStream` · `listEvents` · `downloadFile` · `stop` |
+| `$client->proposals` | ЖИ-бухгалтер ұсынған құжаттар: қарау, 1С-ке жазуды мақұлдау және қабылдамау | `list / listAll` · `approveBatch` · `get` · `approve` · `export` · `reject` · `requestApproval` |
 | `$client->feed` | Компанияның оқиғалар мен ұсыныстар таспасы (беттер және тікелей SSE ағыны) | `get / getAll` · `listEvents` |
-| `$client->batches` | Банк үзінді көшірмелерін, кіріс ЭШФ-ларды және DirectBank-ті өңдеу бумалары | `list / listAll` · `createBankStatement` · `createEsfPurchases` · `get` · `listEvents` · `stop` · `getSummary` · `listStatements / listStatementsAll` · `pollDirectbank` |
+| `$client->batches` | Банк үзінді көшірмелерін, кіріс ЭШФ-ларды және DirectBank-ті өңдеу бумалары | `list / listAll` · `createBankStatement` · `createEsfPurchases` · `get` · `listEvents` · `export` · `stop` · `getSummary` · `listStatements / listStatementsAll` · `pollDirectbank` |
 | `$client->esf` | Кіріс және шығыс электрондық шот-фактуралар (ЭШФ АЖ) | `getIncoming / getIncomingAll` · `getOutgoing / getOutgoingAll` |
 | `$client->forms` | Салық нысандары (СЕН 100.00 және басқалары): құрастыру, ИСНА тексеруі және деректердегі алшақтықтар | `list` · `build` · `listDataGaps` · `getIsna` · `listNotes` |
 | `$client->onec` | Компанияның 1С базасына қосылу күйі | `getStatus` |
-| `$client->automations` | Компания автоматтандырулары: кіріс хуктар, сценарийлер, қадамдар тізбегі, іске қосулар және ЖИ дербестігінің деңгейі | `postHook` · `listHooks` · `createHook` · `getHook` · `updateHook` · `deleteHook` · `rotateHook` · `testHook` · `listRuns / listRunsAll` · `getRun` · `cancelRun` · `retryRun` · `listScenarios` · `createScenario` · `getScenario` · `putScenario` · `updateScenario` · `deleteScenario` · `runScenario` · `getState` · `putState` · `getAutonomy` · `putAutonomy` |
+| `$client->automations` | Компания автоматтандырулары: кіріс хуктар, сценарийлер, қадамдар тізбегі, іске қосулар және ЖИ дербестігінің деңгейі | `postHook` · `listHooks` · `createHook` · `getHook` · `updateHook` · `deleteHook` · `rotateHook` · `testHook` · `listRuns / listRunsAll` · `getRun` · `cancelRun` · `retryRun` · `listScenarios` · `createScenario` · `getScenario` · `putScenario` · `updateScenario` · `deleteScenario` · `runScenario` · `getState` · `putState` · `getAutonomy` |
 | `$client->verification` | Tungo құжаттарының электрондық қолтаңбасын ашық тексеру: код, файл, QR блогы бойынша және қолтаңба кілттері (API кілтісіз) | `listKeys` · `verifyQr` · `get` · `check` |
-| `$client->releases` | Ашық жүктеулер тізімі: 1С кеңейтімі және Tungo Connector (API кілтісіз) | `list` |
 
 ## Басқа SDK-лар
 
@@ -342,7 +414,7 @@ Tungo платформасы API-інің келісімшартынан жас�
 | --- | --- | --- |
 | TypeScript | [tungo-sdk-typescript](https://github.com/TungoAI/tungo-sdk-typescript) | `@tungoai/sdk` |
 | Python | [tungo-sdk-python](https://github.com/TungoAI/tungo-sdk-python) | `tungoai` |
-| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go` |
+| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go/v2` |
 | Rust | [tungo-sdk-rust](https://github.com/TungoAI/tungo-sdk-rust) | `tungo-sdk` |
 | **PHP** | [tungo-sdk-php](https://github.com/TungoAI/tungo-sdk-php) | `tungo/sdk` |
 | Java | [tungo-sdk-java](https://github.com/TungoAI/tungo-sdk-java) | `kz.tungo:tungo-sdk` |
@@ -353,9 +425,9 @@ Tungo платформасы API-інің келісімшартынан жас�
 
 ## Нұсқалар және қолдау
 
-Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) келтіріледі. Бұл README 1.0.0 нұсқасын сипаттайды.
+Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.0 нұсқасын сипаттайды.
 
-Код генератормен жасалады: мәселелер мен ұсыныстар туралы жасалған файлдарға түзету жібермей, [өтініштерге](https://github.com/TungoAI/tungo-sdk-php/issues) жазыңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md) бойынша хабарлаңыз.
+Сұрақтар мен мәселелер бойынша [Tungo жеке кабинетіндегі](https://app.tungo.kz) қолдау қызметіне жүгініңіз. Код API келісімшартынан генератормен жасалады, ал жасалған файлға енгізілген түзету келесі генерация кезінде өшіріледі, сондықтан pull request жібермей, қажетті өзгерісті өтінішіңізде сипаттаңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md) бойынша хабарлаңыз.
 
 ## Лицензия
 

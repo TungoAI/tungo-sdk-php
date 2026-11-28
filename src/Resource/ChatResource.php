@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Tungo\Sdk\Resource;
 
 use Tungo\Sdk\ApiResponse;
+use Tungo\Sdk\DownloadedFile;
 use Tungo\Sdk\Error\TungoError;
 use Tungo\Sdk\Internal\Engine;
 use Tungo\Sdk\Internal\Json;
@@ -18,22 +19,11 @@ use Tungo\Sdk\Model\ChatAnswerRequest;
 use Tungo\Sdk\Model\ChatDialog;
 use Tungo\Sdk\Model\ChatDialogDeleted;
 use Tungo\Sdk\Model\ChatDialogList;
-use Tungo\Sdk\Model\ChatDialogPatch;
-use Tungo\Sdk\Model\ChatDialogRated;
-use Tungo\Sdk\Model\ChatDialogRatingBody;
-use Tungo\Sdk\Model\ChatDialogRenamed;
 use Tungo\Sdk\Model\ChatDialogSummary;
 use Tungo\Sdk\Model\ChatFileItem;
 use Tungo\Sdk\Model\ChatFileList;
-use Tungo\Sdk\Model\ChatMentionSearch;
-use Tungo\Sdk\Model\ChatMessageRated;
-use Tungo\Sdk\Model\ChatMessageRatingBody;
 use Tungo\Sdk\Model\ChatMessageRequest;
-use Tungo\Sdk\Model\ChatRatingDismissed;
-use Tungo\Sdk\Model\ChatRatingOptions;
 use Tungo\Sdk\Model\ChatStopResult;
-use Tungo\Sdk\Model\ChatSuggestions;
-use Tungo\Sdk\Model\ChatThinkingTranslation;
 use Tungo\Sdk\Model\ChatTokenCount;
 use Tungo\Sdk\Model\ChatTokenCountRequest;
 use Tungo\Sdk\Model\ChatTurnResult;
@@ -41,8 +31,6 @@ use Tungo\Sdk\Model\ChatUpload;
 use Tungo\Sdk\Model\ChatUploadCreate;
 use Tungo\Sdk\Model\ChatUploadPart;
 use Tungo\Sdk\Model\ListCompanyChatFilesFormat;
-use Tungo\Sdk\Model\ListCompanyChatRatingOptionsLang;
-use Tungo\Sdk\Model\ListCompanyChatSuggestionsLang;
 use Tungo\Sdk\Page;
 use Tungo\Sdk\RequestOptions;
 use Tungo\Sdk\Streaming\ChatStream;
@@ -369,173 +357,6 @@ final class ChatResource
     }
 
     /**
-     * Что можно упомянуть через «(at)»
-     *
-     * GET /v1/companies/{co}/chat/mentions (permission: chat.use)
-     *
-     * @param int|null $limit Сколько на каждый вид: 1–20, по умолчанию 8
-     * @param string|null $q Что ищем: часть номера, названия, имени; у контрагента — от 2 знаков (или БИН цифрами). Пусто — свежие предложения и задания
-     * @param string|null $types Виды через запятую; по умолчанию все. `proposal` — предложение (документ для 1С), id — его номер P-000123; `counterparty` — контрагент из 1С компании, id — его ссылка из поиска; `batch` — задание пачки (разбор выписки, в…
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatMentionSearch
-     *
-     * @throws TungoError
-     */
-    public function listMentions(
-        ?int $limit = null,
-        ?string $q = null,
-        ?string $types = null,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatMentionSearch
-    {
-        return $this->listMentionsWithResponse($limit, $q, $types, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Что можно упомянуть через «(at)»
-     *
-     * GET /v1/companies/{co}/chat/mentions (permission: chat.use)
-     *
-     * @param int|null $limit Сколько на каждый вид: 1–20, по умолчанию 8
-     * @param string|null $q Что ищем: часть номера, названия, имени; у контрагента — от 2 знаков (или БИН цифрами). Пусто — свежие предложения и задания
-     * @param string|null $types Виды через запятую; по умолчанию все. `proposal` — предложение (документ для 1С), id — его номер P-000123; `counterparty` — контрагент из 1С компании, id — его ссылка из поиска; `batch` — задание пачки (разбор выписки, в…
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatMentionSearch>
-     *
-     * @throws TungoError
-     */
-    public function listMentionsWithResponse(
-        ?int $limit = null,
-        ?string $q = null,
-        ?string $types = null,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'GET',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/mentions',
-                query: [['limit', $limit], ['q', $q], ['types', $types]],
-            ),
-            $options,
-            ChatMentionSearch::fromValue(...),
-            'ChatMentionSearch',
-        );
-    }
-
-    /**
-     * Что нужно форме оценки: причины «вниз» и предел комментария
-     *
-     * GET /v1/companies/{co}/chat/rating-options (permission: chat.use)
-     *
-     * @param ListCompanyChatRatingOptionsLang|string|null $lang Язык названий причин; по умолчанию ru
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatRatingOptions
-     *
-     * @throws TungoError
-     */
-    public function getRatingOptions(
-        ListCompanyChatRatingOptionsLang|string|null $lang = null,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatRatingOptions
-    {
-        return $this->getRatingOptionsWithResponse($lang, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Что нужно форме оценки: причины «вниз» и предел комментария
-     *
-     * GET /v1/companies/{co}/chat/rating-options (permission: chat.use)
-     *
-     * @param ListCompanyChatRatingOptionsLang|string|null $lang Язык названий причин; по умолчанию ru
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatRatingOptions>
-     *
-     * @throws TungoError
-     */
-    public function getRatingOptionsWithResponse(
-        ListCompanyChatRatingOptionsLang|string|null $lang = null,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'GET',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/rating-options',
-                query: [['lang', $lang]],
-            ),
-            $options,
-            ChatRatingOptions::fromValue(...),
-            'ChatRatingOptions',
-        );
-    }
-
-    /**
-     * Подсказки пустого чата
-     *
-     * GET /v1/companies/{co}/chat/suggestions (permission: chat.use)
-     *
-     * @param ListCompanyChatSuggestionsLang|string|null $lang Язык текстов — язык интерфейса кабинета. Не передан — язык ответов ИИ из профиля (`kk` — по-казахски, иначе по-русски)
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatSuggestions
-     *
-     * @throws TungoError
-     */
-    public function listSuggestions(
-        ListCompanyChatSuggestionsLang|string|null $lang = null,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatSuggestions
-    {
-        return $this->listSuggestionsWithResponse($lang, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Подсказки пустого чата
-     *
-     * GET /v1/companies/{co}/chat/suggestions (permission: chat.use)
-     *
-     * @param ListCompanyChatSuggestionsLang|string|null $lang Язык текстов — язык интерфейса кабинета. Не передан — язык ответов ИИ из профиля (`kk` — по-казахски, иначе по-русски)
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatSuggestions>
-     *
-     * @throws TungoError
-     */
-    public function listSuggestionsWithResponse(
-        ListCompanyChatSuggestionsLang|string|null $lang = null,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'GET',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/suggestions',
-                query: [['lang', $lang]],
-            ),
-            $options,
-            ChatSuggestions::fromValue(...),
-            'ChatSuggestions',
-        );
-    }
-
-    /**
      * Начать загрузку архива к сообщению
      *
      * POST /v1/companies/{co}/chat/uploads (permission: chat.use)
@@ -746,64 +567,6 @@ final class ChatResource
     }
 
     /**
-     * Переименовать свой разговор
-     *
-     * PATCH /v1/companies/{co}/chat/{id} (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param ChatDialogPatch $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatDialogRenamed
-     *
-     * @throws TungoError
-     */
-    public function update(
-        string $id,
-        ChatDialogPatch $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatDialogRenamed
-    {
-        return $this->updateWithResponse($id, $body, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Переименовать свой разговор
-     *
-     * PATCH /v1/companies/{co}/chat/{id} (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param ChatDialogPatch $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatDialogRenamed>
-     *
-     * @throws TungoError
-     */
-    public function updateWithResponse(
-        string $id,
-        ChatDialogPatch $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'PATCH',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id'),
-                body: Json::encode($body),
-                contentType: 'application/json',
-            ),
-            $options,
-            ChatDialogRenamed::fromValue(...),
-            'ChatDialogRenamed',
-        );
-    }
-
-    /**
      * Стереть свой разговор
      *
      * DELETE /v1/companies/{co}/chat/{id} (permission: chat.use)
@@ -997,230 +760,33 @@ final class ChatResource
     }
 
     /**
-     * Оценить ответ ИИ: палец вверх или вниз
+     * Скачать файл, собранный ИИ
      *
-     * PUT /v1/companies/{co}/chat/{id}/messages/{turn}/rating (permission: chat.use)
+     * GET /v1/companies/{co}/chat/{id}/files/{file} (permission: chat.use)
+     *
+     * Returns the downloaded file: its bytes, the name from Content-Disposition, the content type and the HTTP details.
      *
      * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string $turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
-     * @param ChatMessageRatingBody $body the request body
+     * @param string $file id файла (file_…)
      * @param string|null $companyId company id (co_...); the client's default company when null
      * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
      *
-     * @return ChatMessageRated
-     *
      * @throws TungoError
      */
-    public function rateMessage(
+    public function downloadFile(
         string $id,
-        string $turn,
-        ChatMessageRatingBody $body,
+        string $file,
         ?string $companyId = null,
         ?RequestOptions $options = null,
-    ): ChatMessageRated
+    ): DownloadedFile
     {
-        return $this->rateMessageWithResponse($id, $turn, $body, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Оценить ответ ИИ: палец вверх или вниз
-     *
-     * PUT /v1/companies/{co}/chat/{id}/messages/{turn}/rating (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string $turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
-     * @param ChatMessageRatingBody $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatMessageRated>
-     *
-     * @throws TungoError
-     */
-    public function rateMessageWithResponse(
-        string $id,
-        string $turn,
-        ChatMessageRatingBody $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
+        return $this->engine->download(
             new Operation(
-                'PUT',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id') . '/messages/' . Url::segment($turn, 'turn') . '/rating',
-                body: Json::encode($body),
-                contentType: 'application/json',
+                'GET',
+                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id') . '/files/' . Url::segment($file, 'file'),
+                accept: '*/*',
             ),
             $options,
-            ChatMessageRated::fromValue(...),
-            'ChatMessageRated',
-        );
-    }
-
-    /**
-     * Снять свою оценку ответа
-     *
-     * DELETE /v1/companies/{co}/chat/{id}/messages/{turn}/rating (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string $turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatMessageRated
-     *
-     * @throws TungoError
-     */
-    public function deleteMessageRating(
-        string $id,
-        string $turn,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatMessageRated
-    {
-        return $this->deleteMessageRatingWithResponse($id, $turn, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Снять свою оценку ответа
-     *
-     * DELETE /v1/companies/{co}/chat/{id}/messages/{turn}/rating (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string $turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatMessageRated>
-     *
-     * @throws TungoError
-     */
-    public function deleteMessageRatingWithResponse(
-        string $id,
-        string $turn,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'DELETE',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id') . '/messages/' . Url::segment($turn, 'turn') . '/rating',
-            ),
-            $options,
-            ChatMessageRated::fromValue(...),
-            'ChatMessageRated',
-        );
-    }
-
-    /**
-     * Оценить разговор целиком: от 1 до 5
-     *
-     * PUT /v1/companies/{co}/chat/{id}/rating (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param ChatDialogRatingBody $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatDialogRated
-     *
-     * @throws TungoError
-     */
-    public function rate(
-        string $id,
-        ChatDialogRatingBody $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatDialogRated
-    {
-        return $this->rateWithResponse($id, $body, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Оценить разговор целиком: от 1 до 5
-     *
-     * PUT /v1/companies/{co}/chat/{id}/rating (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param ChatDialogRatingBody $body the request body
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatDialogRated>
-     *
-     * @throws TungoError
-     */
-    public function rateWithResponse(
-        string $id,
-        ChatDialogRatingBody $body,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'PUT',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id') . '/rating',
-                body: Json::encode($body),
-                contentType: 'application/json',
-            ),
-            $options,
-            ChatDialogRated::fromValue(...),
-            'ChatDialogRated',
-        );
-    }
-
-    /**
-     * Не сейчас: закрыть предложение оценить разговор
-     *
-     * POST /v1/companies/{co}/chat/{id}/rating/dismiss (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatRatingDismissed
-     *
-     * @throws TungoError
-     */
-    public function dismissRating(
-        string $id,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatRatingDismissed
-    {
-        return $this->dismissRatingWithResponse($id, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Не сейчас: закрыть предложение оценить разговор
-     *
-     * POST /v1/companies/{co}/chat/{id}/rating/dismiss (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatRatingDismissed>
-     *
-     * @throws TungoError
-     */
-    public function dismissRatingWithResponse(
-        string $id,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'POST',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id') . '/rating/dismiss',
-            ),
-            $options,
-            ChatRatingDismissed::fromValue(...),
-            'ChatRatingDismissed',
         );
     }
 
@@ -1273,62 +839,6 @@ final class ChatResource
             $options,
             ChatStopResult::fromValue(...),
             'ChatStopResult',
-        );
-    }
-
-    /**
-     * Перевести размышление на русский
-     *
-     * POST /v1/companies/{co}/chat/{id}/thinking/{tid}/translate (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string $tid id блока размышления не по-русски (16 hex): тот же в событии thinking и в истории
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ChatThinkingTranslation
-     *
-     * @throws TungoError
-     */
-    public function translateThinking(
-        string $id,
-        string $tid,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ChatThinkingTranslation
-    {
-        return $this->translateThinkingWithResponse($id, $tid, $companyId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Перевести размышление на русский
-     *
-     * POST /v1/companies/{co}/chat/{id}/thinking/{tid}/translate (permission: chat.use)
-     *
-     * @param string $id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param string $tid id блока размышления не по-русски (16 hex): тот же в событии thinking и в истории
-     * @param string|null $companyId company id (co_...); the client's default company when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ChatThinkingTranslation>
-     *
-     * @throws TungoError
-     */
-    public function translateThinkingWithResponse(
-        string $id,
-        string $tid,
-        ?string $companyId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'POST',
-                '/v1/companies/' . $this->engine->company($companyId) . '/chat/' . Url::segment($id, 'id') . '/thinking/' . Url::segment($tid, 'tid') . '/translate',
-            ),
-            $options,
-            ChatThinkingTranslation::fromValue(...),
-            'ChatThinkingTranslation',
         );
     }
 }

@@ -10,13 +10,11 @@ use Tungo\Sdk\ApiResponse;
 use Tungo\Sdk\Error\TungoError;
 use Tungo\Sdk\Internal\Engine;
 use Tungo\Sdk\Internal\Operation;
-use Tungo\Sdk\Internal\Url;
 use Tungo\Sdk\Model\ApiKeySelf;
-use Tungo\Sdk\Model\ApiKeyUsage;
 use Tungo\Sdk\RequestOptions;
 
 /**
- * Сведения о текущем ключе API и статистика его расхода
+ * Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут
  *
  * Reached as $client->apiKeys.
  */
@@ -70,120 +68,6 @@ final class ApiKeysResource
             $options,
             ApiKeySelf::fromValue(...),
             'ApiKeySelf',
-        );
-    }
-
-    /**
-     * Расход ключа, по которому пришёл запрос
-     *
-     * GET /v1/api-key/usage
-     *
-     * @param \DateTimeInterface|string|null $from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-     * @param \DateTimeInterface|string|null $to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiKeyUsage
-     *
-     * @throws TungoError
-     */
-    public function getCurrentUsage(
-        \DateTimeInterface|string|null $from = null,
-        \DateTimeInterface|string|null $to = null,
-        ?RequestOptions $options = null,
-    ): ApiKeyUsage
-    {
-        return $this->getCurrentUsageWithResponse($from, $to, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Расход ключа, по которому пришёл запрос
-     *
-     * GET /v1/api-key/usage
-     *
-     * @param \DateTimeInterface|string|null $from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-     * @param \DateTimeInterface|string|null $to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ApiKeyUsage>
-     *
-     * @throws TungoError
-     */
-    public function getCurrentUsageWithResponse(
-        \DateTimeInterface|string|null $from = null,
-        \DateTimeInterface|string|null $to = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'GET',
-                '/v1/api-key/usage',
-                query: [['from', Url::dateTime($from)], ['to', Url::dateTime($to)]],
-            ),
-            $options,
-            ApiKeyUsage::fromValue(...),
-            'ApiKeyUsage',
-        );
-    }
-
-    /**
-     * Расход ключа за период
-     *
-     * GET /v1/workspaces/{ws}/api-keys/{id}/usage (permission: Владелец или админ workspace; по ключу — свой)
-     *
-     * @param string $id id ключа (key_…)
-     * @param \DateTimeInterface|string|null $from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-     * @param \DateTimeInterface|string|null $to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-     * @param string|null $workspaceId workspace id (ws_...); the client's default workspace when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiKeyUsage
-     *
-     * @throws TungoError
-     */
-    public function getUsage(
-        string $id,
-        \DateTimeInterface|string|null $from = null,
-        \DateTimeInterface|string|null $to = null,
-        ?string $workspaceId = null,
-        ?RequestOptions $options = null,
-    ): ApiKeyUsage
-    {
-        return $this->getUsageWithResponse($id, $from, $to, $workspaceId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Расход ключа за период
-     *
-     * GET /v1/workspaces/{ws}/api-keys/{id}/usage (permission: Владелец или админ workspace; по ключу — свой)
-     *
-     * @param string $id id ключа (key_…)
-     * @param \DateTimeInterface|string|null $from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-     * @param \DateTimeInterface|string|null $to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-     * @param string|null $workspaceId workspace id (ws_...); the client's default workspace when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<ApiKeyUsage>
-     *
-     * @throws TungoError
-     */
-    public function getUsageWithResponse(
-        string $id,
-        \DateTimeInterface|string|null $from = null,
-        \DateTimeInterface|string|null $to = null,
-        ?string $workspaceId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'GET',
-                '/v1/workspaces/' . $this->engine->workspace($workspaceId) . '/api-keys/' . Url::segment($id, 'id') . '/usage',
-                query: [['from', Url::dateTime($from)], ['to', Url::dateTime($to)]],
-            ),
-            $options,
-            ApiKeyUsage::fromValue(...),
-            'ApiKeyUsage',
         );
     }
 }

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Tungo\Sdk\Tests\Support;
 
 use Tungo\Sdk\ApiResponse;
+use Tungo\Sdk\DownloadedFile;
 use Tungo\Sdk\Page;
 use Tungo\Sdk\Streaming\EventStream;
 use Tungo\Sdk\TungoClient;
@@ -21,6 +22,9 @@ abstract class OperationTestCase extends TestCase
 {
     /** The body the generated cases send to operations that take raw bytes. */
     public const RAW_BODY = "{\"raw\":\"bytes \u{2713}\",\"n\":1}";
+
+    /** The body of the generated download cases: bytes that are not text. */
+    public const FILE_BYTES = "PK\x03\x04\x00\xff\xfe\x80\r\n\x1a end";
 
     /**
      * The sample request body of an operation.
@@ -52,7 +56,7 @@ abstract class OperationTestCase extends TestCase
         self::assertIsInt($status);
         $case = self::fixture('operations')[$key] ?? [];
         self::assertIsArray($case);
-        if (!str_starts_with($kind, 'void')) {
+        if (!str_starts_with($kind, 'void') && $kind !== 'download') {
             self::assertArrayHasKey('response', $case, 'no response fixture for ' . $key);
         }
         $expected = array_key_exists('response', $case) ? self::json($case['response']) : null;
@@ -63,7 +67,16 @@ abstract class OperationTestCase extends TestCase
             'x-ratelimit-reset' => '30',
         ];
 
-        if ($kind === 'sse') {
+        if ($kind === 'download') {
+            $this->enqueue([
+                'status' => $status,
+                'headers' => $responseHeaders + [
+                    'Content-Type' => 'application/octet-stream',
+                    'Content-Disposition' => 'attachment; filename="sample.bin"',
+                ],
+                'body_base64' => base64_encode(self::FILE_BYTES),
+            ]);
+        } elseif ($kind === 'sse') {
             self::assertNotNull($expected);
             $this->enqueue([
                 'status' => $status,
@@ -90,6 +103,15 @@ abstract class OperationTestCase extends TestCase
                 self::assertSame($status, $result->status);
                 self::assertSame('req_op_1', $result->requestId);
                 self::assertSame($expected, $result->body);
+                self::assertSame(59, $result->rateLimit?->remaining);
+                break;
+            case 'download':
+                self::assertInstanceOf(DownloadedFile::class, $result);
+                self::assertSame(self::FILE_BYTES, $result->content);
+                self::assertSame('sample.bin', $result->filename);
+                self::assertSame('application/octet-stream', $result->contentType);
+                self::assertSame($status, $result->status);
+                self::assertSame('req_op_1', $result->requestId);
                 self::assertSame(59, $result->rateLimit?->remaining);
                 break;
             case 'void':

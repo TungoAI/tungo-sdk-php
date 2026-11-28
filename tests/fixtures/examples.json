@@ -28,6 +28,21 @@
    }
   ]
  },
+ "downloads": {
+  "queries": [
+   "format=pdf"
+  ],
+  "responses": [
+   {
+    "body_base64": "JVBERi0xLjcKAP/+gCBleGFtcGxlCiUlRU9GCg==",
+    "headers": {
+     "Content-Disposition": "attachment; filename=\"tungo-P-000123.pdf\"; filename*=UTF-8''%D0%9A%D0%9F-P-000123.pdf",
+     "Content-Type": "application/pdf"
+    },
+    "status": 200
+   }
+  ]
+ },
  "errors": {
   "responses": [
    {

@@ -16,12 +16,10 @@
     "authors": [
         {
             "name": "Tungo AI",
-            "email": "dev@tungo.kz",
             "homepage": "https://tungo.kz"
         }
     ],
     "support": {
-        "issues": "https://github.com/TungoAI/tungo-sdk-php/issues",
         "source": "https://github.com/TungoAI/tungo-sdk-php"
     },
     "require": {

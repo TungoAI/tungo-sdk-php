@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Tungo\Sdk\Resource;
 
 use Tungo\Sdk\ApiResponse;
+use Tungo\Sdk\DownloadedFile;
 use Tungo\Sdk\Error\TungoError;
 use Tungo\Sdk\Internal\Engine;
 use Tungo\Sdk\Internal\Json;
@@ -21,6 +22,7 @@ use Tungo\Sdk\Model\BatchStopResult;
 use Tungo\Sdk\Model\BatchSummary;
 use Tungo\Sdk\Model\DirectBankPollResult;
 use Tungo\Sdk\Model\EsfPurchasesJobRequest;
+use Tungo\Sdk\Model\GetCompanyBatchExportFormat;
 use Tungo\Sdk\Model\StatementDay;
 use Tungo\Sdk\Model\StatementDayList;
 use Tungo\Sdk\Page;
@@ -309,6 +311,38 @@ final class BatchesResource
             ),
             Engine::eventDecoder(Unions::chatEvent(...), 'ChatEvent'),
             $this->engine->idleTimeout($options),
+        );
+    }
+
+    /**
+     * Скачать результат задания файлом
+     *
+     * GET /v1/companies/{co}/batch/{id}/export (permission: company.read)
+     *
+     * Returns the downloaded file: its bytes, the name from Content-Disposition, the content type and the HTTP details.
+     *
+     * @param string $id id задания пачки (bat_…) — поле id из ответа запуска задания, из GET …/batch или batch_id из ленты
+     * @param GetCompanyBatchExportFormat|string|null $format Формат файла: xlsx — Excel (все листы); csv — первый лист (UTF-8 с BOM, разделитель — точка с запятой); pdf — все листы разделами на A4 (application/pdf, шрифт вложен: кириллица и казахские буквы). По умолчанию xlsx
+     * @param string|null $companyId company id (co_...); the client's default company when null
+     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
+     *
+     * @throws TungoError
+     */
+    public function export(
+        string $id,
+        GetCompanyBatchExportFormat|string|null $format = null,
+        ?string $companyId = null,
+        ?RequestOptions $options = null,
+    ): DownloadedFile
+    {
+        return $this->engine->download(
+            new Operation(
+                'GET',
+                '/v1/companies/' . $this->engine->company($companyId) . '/batch/' . Url::segment($id, 'id') . '/export',
+                query: [['format', $format]],
+                accept: '*/*',
+            ),
+            $options,
         );
     }
 

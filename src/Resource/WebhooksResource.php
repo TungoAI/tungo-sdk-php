@@ -27,7 +27,6 @@ use Tungo\Sdk\Model\WebhookEndpointPatch;
 use Tungo\Sdk\Model\WebhookMessage;
 use Tungo\Sdk\Model\WebhookResend;
 use Tungo\Sdk\Model\WebhookSecretRotated;
-use Tungo\Sdk\Model\WebhookUsage;
 use Tungo\Sdk\Page;
 use Tungo\Sdk\RequestOptions;
 
@@ -772,54 +771,6 @@ final class WebhooksResource
                 idempotencyHeader: 'Idempotency-Key',
             ),
             $options,
-        );
-    }
-
-    /**
-     * Счётчик событий месяца
-     *
-     * GET /v1/workspaces/{ws}/webhooks/usage (permission: Владелец или админ workspace; ключ API — с правом webhooks.manage)
-     *
-     * @param string|null $workspaceId workspace id (ws_...); the client's default workspace when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return WebhookUsage
-     *
-     * @throws TungoError
-     */
-    public function getUsage(
-        ?string $workspaceId = null,
-        ?RequestOptions $options = null,
-    ): WebhookUsage
-    {
-        return $this->getUsageWithResponse($workspaceId, $options)->data;
-    }
-
-    /**
-     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Счётчик событий месяца
-     *
-     * GET /v1/workspaces/{ws}/webhooks/usage (permission: Владелец или админ workspace; ключ API — с правом webhooks.manage)
-     *
-     * @param string|null $workspaceId workspace id (ws_...); the client's default workspace when null
-     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
-     *
-     * @return ApiResponse<WebhookUsage>
-     *
-     * @throws TungoError
-     */
-    public function getUsageWithResponse(
-        ?string $workspaceId = null,
-        ?RequestOptions $options = null,
-    ): ApiResponse
-    {
-        return $this->engine->json(
-            new Operation(
-                'GET',
-                '/v1/workspaces/' . $this->engine->workspace($workspaceId) . '/webhooks/usage',
-            ),
-            $options,
-            WebhookUsage::fromValue(...),
-            'WebhookUsage',
         );
     }
 }

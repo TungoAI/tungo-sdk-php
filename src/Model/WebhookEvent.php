@@ -22,8 +22,6 @@ namespace Tungo\Sdk\Model;
  *  - WebhookEventChatTurnCompleted for 'chat.turn.completed'
  *  - WebhookEventEsfIncomingReceived for 'esf.incoming.received'
  *  - WebhookEventOnecConnectionChanged for 'onec.connection.changed'
- *  - WebhookEventPaymentFailed for 'payment.failed'
- *  - WebhookEventPaymentSucceeded for 'payment.succeeded'
  *  - WebhookEventPing for 'ping'
  *  - WebhookEventPlatformBalanceExhausted for 'platform.balance_exhausted'
  *  - WebhookEventPlatformBalanceLow for 'platform.balance_low'

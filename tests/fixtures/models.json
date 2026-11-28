@@ -109,83 +109,6 @@
    "name": "text"
   }
  },
- "ApiKeyUsage": {
-  "kind": "object",
-  "sample": {
-   "by_company": [
-    {
-     "company_id": "text",
-     "cost_tiyn": 9007199254740993,
-     "requests": 9007199254740993
-    }
-   ],
-   "by_day": [
-    {
-     "cost_tiyn": 9007199254740993,
-     "day": "text",
-     "requests": 9007199254740993
-    }
-   ],
-   "by_model": [
-    {
-     "cost_tiyn": 9007199254740993,
-     "model": "text",
-     "requests": 9007199254740993
-    }
-   ],
-   "from": "2026-01-02T03:04:05Z",
-   "key_id": "text",
-   "month": {
-    "cap_tiyn": 9007199254740993,
-    "month": "text",
-    "spent_tiyn": 9007199254740993
-   },
-   "to": "2026-01-02T03:04:05Z",
-   "totals": {
-    "cache_read_tokens": 9007199254740993,
-    "cache_write_tokens": 9007199254740993,
-    "cost_tiyn": 9007199254740993,
-    "input_tokens": 9007199254740993,
-    "output_tokens": 9007199254740993,
-    "requests": 9007199254740993
-   }
-  }
- },
- "ApiKeyUsageByCompanyItem": {
-  "kind": "object",
-  "sample": {
-   "company_id": "text",
-   "cost_tiyn": 9007199254740993,
-   "requests": 9007199254740993
-  }
- },
- "ApiKeyUsageByDayItem": {
-  "kind": "object",
-  "sample": {
-   "cost_tiyn": 9007199254740993,
-   "day": "text",
-   "requests": 9007199254740993
-  }
- },
- "ApiKeyUsageByModelItem": {
-  "kind": "object",
-  "sample": {
-   "cost_tiyn": 9007199254740993,
-   "model": "text",
-   "requests": 9007199254740993
-  }
- },
- "ApiKeyUsageTotals": {
-  "kind": "object",
-  "sample": {
-   "cache_read_tokens": 9007199254740993,
-   "cache_write_tokens": 9007199254740993,
-   "cost_tiyn": 9007199254740993,
-   "input_tokens": 9007199254740993,
-   "output_tokens": 9007199254740993,
-   "requests": 9007199254740993
-  }
- },
  "ApproveBatchCompanyProposalsResponse": {
   "kind": "union",
   "sample": {
@@ -667,65 +590,6 @@
    "idempotency_key": "text",
    "note": "text",
    "post": true
-  }
- },
- "AuditEntry": {
-  "kind": "object",
-  "sample": {
-   "action": "company.created",
-   "action_title": "text",
-   "actor": {
-    "id": "text",
-    "name": "text",
-    "type": "user"
-   },
-   "at": "2026-01-02T03:04:05Z",
-   "company_id": "text",
-   "data": {
-    "nested": [
-     "a",
-     1
-    ]
-   },
-   "id": "text",
-   "ip": "text",
-   "object": {
-    "amount_tiyn": 9007199254740993,
-    "id": "text",
-    "name": "text",
-    "purpose": "subscription",
-    "type": "text"
-   },
-   "request_id": "text",
-   "target": {
-    "id": "text",
-    "type": "text"
-   }
-  }
- },
- "AuditEntryActor": {
-  "kind": "object",
-  "sample": {
-   "id": "text",
-   "name": "text",
-   "type": "user"
-  }
- },
- "AuditEntryObject": {
-  "kind": "object",
-  "sample": {
-   "amount_tiyn": 9007199254740993,
-   "id": "text",
-   "name": "text",
-   "purpose": "subscription",
-   "type": "text"
-  }
- },
- "AuditEntryTarget": {
-  "kind": "object",
-  "sample": {
-   "id": "text",
-   "type": "text"
   }
  },
  "AutomationAutoApprove": {
@@ -2419,45 +2283,12 @@
    "next_cursor": "text"
   }
  },
- "ChatDialogPatch": {
-  "kind": "object",
-  "sample": {
-   "title": "text"
-  }
- },
- "ChatDialogRated": {
-  "kind": "object",
-  "sample": {
-   "id": "text",
-   "rating": {
-    "at": "2026-01-02T03:04:05Z",
-    "comment": "text",
-    "score": 7
-   },
-   "rating_prompt": false
-  }
- },
  "ChatDialogRating": {
   "kind": "object",
   "sample": {
    "at": "2026-01-02T03:04:05Z",
    "comment": "text",
    "score": 7
-  }
- },
- "ChatDialogRatingBody": {
-  "kind": "object",
-  "sample": {
-   "comment": "text",
-   "score": 7
-  }
- },
- "ChatDialogRenamed": {
-  "kind": "object",
-  "sample": {
-   "id": "text",
-   "title": "text",
-   "title_source": "first_message"
   }
  },
  "ChatDialogSummary": {
@@ -3072,41 +2903,6 @@
    "type": "proposal"
   }
  },
- "ChatMentionItem": {
-  "kind": "object",
-  "sample": {
-   "hint": "text",
-   "id": "text",
-   "title": "text",
-   "type": "proposal"
-  }
- },
- "ChatMentionSearch": {
-  "kind": "object",
-  "sample": {
-   "data": [
-    {
-     "hint": "text",
-     "id": "text",
-     "title": "text",
-     "type": "proposal"
-    }
-   ],
-   "unavailable": [
-    {
-     "reason": "no_access",
-     "type": "proposal"
-    }
-   ]
-  }
- },
- "ChatMentionUnavailable": {
-  "kind": "object",
-  "sample": {
-   "reason": "no_access",
-   "type": "proposal"
-  }
- },
  "ChatMessage": {
   "kind": "union",
   "sample": {
@@ -3136,32 +2932,10 @@
    "text": "text"
   }
  },
- "ChatMessageRated": {
-  "kind": "object",
-  "sample": {
-   "dialog_id": "text",
-   "message_id": "text",
-   "rating": {
-    "at": "2026-01-02T03:04:05Z",
-    "comment": "text",
-    "reason": "text",
-    "vote": "up"
-   },
-   "turn_no": 9007199254740993
-  }
- },
  "ChatMessageRating": {
   "kind": "object",
   "sample": {
    "at": "2026-01-02T03:04:05Z",
-   "comment": "text",
-   "reason": "text",
-   "vote": "up"
-  }
- },
- "ChatMessageRatingBody": {
-  "kind": "object",
-  "sample": {
    "comment": "text",
    "reason": "text",
    "vote": "up"
@@ -3245,43 +3019,6 @@
    "text": "text"
   }
  },
- "ChatRatingDismissed": {
-  "kind": "object",
-  "sample": {
-   "id": "text",
-   "rating_prompt": false
-  }
- },
- "ChatRatingOptions": {
-  "kind": "object",
-  "sample": {
-   "comment_chars": 9007199254740993,
-   "dialog_scores": {
-    "max": 9007199254740993,
-    "min": 9007199254740993
-   },
-   "reasons": [
-    {
-     "key": "text",
-     "title": "text"
-    }
-   ]
-  }
- },
- "ChatRatingOptionsDialogScores": {
-  "kind": "object",
-  "sample": {
-   "max": 9007199254740993,
-   "min": 9007199254740993
-  }
- },
- "ChatRatingOptionsReasonItem": {
-  "kind": "object",
-  "sample": {
-   "key": "text",
-   "title": "text"
-  }
- },
  "ChatStopResult": {
   "kind": "object",
   "sample": {
@@ -3290,70 +3027,11 @@
    "stopped": true
   }
  },
- "ChatSuggestion": {
-  "kind": "object",
-  "sample": {
-   "action": "ask",
-   "code": "text",
-   "hint": "text",
-   "prompt": "text",
-   "seasonal": true,
-   "title": "text"
-  }
- },
- "ChatSuggestionGroup": {
-  "kind": "object",
-  "sample": {
-   "code": "text",
-   "suggestions": [
-    {
-     "action": "ask",
-     "code": "text",
-     "hint": "text",
-     "prompt": "text",
-     "seasonal": true,
-     "title": "text"
-    }
-   ],
-   "title": "text"
-  }
- },
- "ChatSuggestions": {
-  "kind": "object",
-  "sample": {
-   "data": [
-    {
-     "code": "text",
-     "suggestions": [
-      {
-       "action": "ask",
-       "code": "text",
-       "hint": "text",
-       "prompt": "text",
-       "seasonal": true,
-       "title": "text"
-      }
-     ],
-     "title": "text"
-    }
-   ],
-   "locale": "ru",
-   "onec_linked": true
-  }
- },
  "ChatThinkingPart": {
   "kind": "object",
   "sample": {
    "text": "text",
    "translate_id": "text"
-  }
- },
- "ChatThinkingTranslation": {
-  "kind": "object",
-  "sample": {
-   "cached": true,
-   "id": "text",
-   "text": "text"
   }
  },
  "ChatTokenCount": {
@@ -4008,40 +3686,6 @@
    "max_amount_per_document_tiyn": 9007199254740993
   }
  },
- "CompanyAutonomyInput": {
-  "kind": "object",
-  "sample": {
-   "levels": {
-    "advance_report": "L1",
-    "bank_payment": "L1",
-    "bank_receipt": "L1",
-    "cash_order_in": "L1",
-    "cash_order_out": "L1",
-    "contract": "L1",
-    "counterparty": "L1",
-    "inventory_writeoff": "L1",
-    "purchase": "L1",
-    "sale": "L1"
-   },
-   "max_amount_per_day_tiyn": 9007199254740993,
-   "max_amount_per_document_tiyn": 9007199254740993
-  }
- },
- "CompanyAutonomyInputLevels": {
-  "kind": "object",
-  "sample": {
-   "advance_report": "L1",
-   "bank_payment": "L1",
-   "bank_receipt": "L1",
-   "cash_order_in": "L1",
-   "cash_order_out": "L1",
-   "contract": "L1",
-   "counterparty": "L1",
-   "inventory_writeoff": "L1",
-   "purchase": "L1",
-   "sale": "L1"
-  }
- },
  "CompanyAutonomyLevels": {
   "kind": "object",
   "sample": {
@@ -4235,89 +3879,6 @@
    "created": 1.5,
    "documents": 1.5,
    "job_id": "text"
-  }
- },
- "DownloadConnector": {
-  "kind": "object",
-  "sample": {
-   "files": [
-    {
-     "arch": "amd64",
-     "name": "text",
-     "os": "windows",
-     "sha256": "text",
-     "size": 9007199254740993,
-     "url": "text"
-    }
-   ],
-   "notes": "text",
-   "published_at": "2026-01-02T03:04:05Z",
-   "version": "text"
-  }
- },
- "DownloadConnectorFile": {
-  "kind": "object",
-  "sample": {
-   "arch": "amd64",
-   "name": "text",
-   "os": "windows",
-   "sha256": "text",
-   "size": 9007199254740993,
-   "url": "text"
-  }
- },
- "DownloadFile": {
-  "kind": "object",
-  "sample": {
-   "name": "text",
-   "sha256": "text",
-   "size": 9007199254740993,
-   "url": "text"
-  }
- },
- "DownloadOnecExtension": {
-  "kind": "object",
-  "sample": {
-   "file": {
-    "name": "text",
-    "sha256": "text",
-    "size": 9007199254740993,
-    "url": "text"
-   },
-   "notes": "text",
-   "published_at": "2026-01-02T03:04:05Z",
-   "version": "text"
-  }
- },
- "Downloads": {
-  "kind": "object",
-  "sample": {
-   "connector": {
-    "files": [
-     {
-      "arch": "amd64",
-      "name": "text",
-      "os": "windows",
-      "sha256": "text",
-      "size": 9007199254740993,
-      "url": "text"
-     }
-    ],
-    "notes": "text",
-    "published_at": "2026-01-02T03:04:05Z",
-    "version": "text"
-   },
-   "onec_extension": {
-    "file": {
-     "name": "text",
-     "sha256": "text",
-     "size": 9007199254740993,
-     "url": "text"
-    },
-    "notes": "text",
-    "published_at": "2026-01-02T03:04:05Z",
-    "version": "text"
-   }
   }
  },
  "Error": {
@@ -4875,67 +4436,6 @@
    "ref": "text"
   }
  },
- "GetWorkspacePlatformAuditResponse": {
-  "kind": "object",
-  "sample": {
-   "data": [
-    {
-     "action": "company.created",
-     "action_title": "text",
-     "actor": {
-      "id": "text",
-      "name": "text",
-      "type": "user"
-     },
-     "at": "2026-01-02T03:04:05Z",
-     "company_id": "text",
-     "id": "text",
-     "ip": "text",
-     "object": {
-      "amount_tiyn": 9007199254740993,
-      "id": "text",
-      "name": "text",
-      "purpose": "subscription",
-      "type": "text"
-     },
-     "request_id": "text",
-     "target": {
-      "id": "text",
-      "type": "text"
-     }
-    }
-   ],
-   "next_cursor": "text",
-   "total": 9007199254740993,
-   "total_more": true
-  }
- },
- "GetWorkspacePlatformLedgerResponse": {
-  "kind": "object",
-  "sample": {
-   "data": [
-    {
-     "amount_tiyn": 9007199254740993,
-     "api_key_id": "text",
-     "at": "2026-01-02T03:04:05Z",
-     "balance_after_tiyn": 9007199254740993,
-     "documents": {
-      "act_number": "text",
-      "invoice_number": "text",
-      "receipt_status": "not_required",
-      "receipt_url": "text"
-     },
-     "id": "text",
-     "kind": "purchase",
-     "model": "text",
-     "note": "text",
-     "payment_id": "text",
-     "request_id": "text"
-    }
-   ],
-   "next_cursor": "text"
-  }
- },
  "IsnaFile": {
   "kind": "object",
   "sample": {
@@ -5242,57 +4742,6 @@
    ]
   }
  },
- "ListUsageRatesResponse": {
-  "kind": "object",
-  "sample": {
-   "data": [
-    {
-     "cache_read_per_mtok_tiyn": 9007199254740993,
-     "cache_write_1h_per_mtok_tiyn": 9007199254740993,
-     "cache_write_per_mtok_tiyn": 9007199254740993,
-     "effective_from": "2026-01-02T03:04:05Z",
-     "input_per_mtok_tiyn": 9007199254740993,
-     "long_context": {
-      "above_tokens": 9007199254740993,
-      "cache_read_per_mtok_tiyn": 9007199254740993,
-      "cache_write_1h_per_mtok_tiyn": 9007199254740993,
-      "cache_write_per_mtok_tiyn": 9007199254740993,
-      "input_per_mtok_tiyn": 9007199254740993,
-      "output_per_mtok_tiyn": 9007199254740993
-     },
-     "model": "text",
-     "output_per_mtok_tiyn": 9007199254740993,
-     "title": "text",
-     "web_search_per_1k_tiyn": 9007199254740993
-    }
-   ]
-  }
- },
- "ListWorkspacePlatformRequestsResponse": {
-  "kind": "object",
-  "sample": {
-   "data": [
-    {
-     "api_key_id": "text",
-     "at": "2026-01-02T03:04:05Z",
-     "client_request_id": "text",
-     "company_id": "text",
-     "cost_tiyn": 9007199254740993,
-     "duration_ms": 9007199254740993,
-     "id": "text",
-     "ip": "text",
-     "method": "text",
-     "path": "text",
-     "query": "text",
-     "request_id": "text",
-     "status": 9007199254740993
-    }
-   ],
-   "next_cursor": "text",
-   "total": 9007199254740993,
-   "total_more": true
-  }
- },
  "ListWorkspaceWebhooksEndpointAttemptsResponse": {
   "kind": "object",
   "sample": {
@@ -5489,306 +4938,11 @@
    "verdict": "ok"
   }
  },
- "PlatformAccount": {
+ "PlatformBalance": {
   "kind": "object",
   "sample": {
-   "auto_reload": {
-    "amount_tiyn": 9007199254740993,
-    "enabled": true,
-    "monthly_count_max": 9007199254740993,
-    "monthly_limit_tiyn": 9007199254740993,
-    "threshold_tiyn": 9007199254740993
-   },
-   "auto_reload_spent_tiyn": 9007199254740993,
    "balance_tiyn": 9007199254740993,
-   "blocked_reason": "disabled",
-   "enabled": true,
-   "month": "text",
-   "monthly_cap_tiyn": 9007199254740993,
-   "purchase_limits": {
-    "daily_max_tiyn": 9007199254740993,
-    "max_tiyn": 9007199254740993,
-    "min_tiyn": 9007199254740993,
-    "today_tiyn": 9007199254740993
-   },
-   "spent_tiyn": 9007199254740993
-  }
- },
- "PlatformAccountPurchaseLimits": {
-  "kind": "object",
-  "sample": {
-   "daily_max_tiyn": 9007199254740993,
-   "max_tiyn": 9007199254740993,
-   "min_tiyn": 9007199254740993,
-   "today_tiyn": 9007199254740993
-  }
- },
- "PlatformAutoReload": {
-  "kind": "object",
-  "sample": {
-   "amount_tiyn": 9007199254740993,
-   "enabled": true,
-   "monthly_count_max": 9007199254740993,
-   "monthly_limit_tiyn": 9007199254740993,
-   "threshold_tiyn": 9007199254740993
-  }
- },
- "PlatformLedgerEntry": {
-  "kind": "object",
-  "sample": {
-   "amount_tiyn": 9007199254740993,
-   "api_key_id": "text",
-   "at": "2026-01-02T03:04:05Z",
-   "balance_after_tiyn": 9007199254740993,
-   "documents": {
-    "act_number": "text",
-    "invoice_number": "text",
-    "receipt_status": "not_required",
-    "receipt_url": "text"
-   },
-   "id": "text",
-   "kind": "purchase",
-   "model": "text",
-   "note": "text",
-   "payment_id": "text",
-   "request_id": "text"
-  }
- },
- "PlatformLedgerEntryDocuments": {
-  "kind": "object",
-  "sample": {
-   "act_number": "text",
-   "invoice_number": "text",
-   "receipt_status": "not_required",
-   "receipt_url": "text"
-  }
- },
- "PlatformLimits": {
-  "kind": "object",
-  "sample": {
-   "concurrent_turns": {
-    "in_use": 9007199254740993,
-    "limit": 9007199254740993
-   },
-   "files": {
-    "archive_bytes": 9007199254740993,
-    "archive_files": 9007199254740993,
-    "archives_per_message": 9007199254740993,
-    "attachment_bytes": 9007199254740993,
-    "attachments_per_message": 9007199254740993,
-    "attachments_total_bytes": 9007199254740993,
-    "bank_statement_request_bytes": 9007199254740993,
-    "chat_request_bytes": 9007199254740993,
-    "hook_event_bytes": 9007199254740993,
-    "image_bytes": 9007199254740993,
-    "pdf_pages": 9007199254740993,
-    "request_bytes": 9007199254740993,
-    "upload_part_bytes": 9007199254740993
-   },
-   "rate": {
-    "key": {
-     "limit_per_minute": 9007199254740993,
-     "remaining": 9007199254740993,
-     "reset_in_sec": 9007199254740993
-    },
-    "workspace": {
-     "limit_per_minute": 9007199254740993,
-     "remaining": 9007199254740993,
-     "reset_in_sec": 9007199254740993
-    }
-   }
-  }
- },
- "PlatformLimitsConcurrentTurns": {
-  "kind": "object",
-  "sample": {
-   "in_use": 9007199254740993,
-   "limit": 9007199254740993
-  }
- },
- "PlatformLimitsFiles": {
-  "kind": "object",
-  "sample": {
-   "archive_bytes": 9007199254740993,
-   "archive_files": 9007199254740993,
-   "archives_per_message": 9007199254740993,
-   "attachment_bytes": 9007199254740993,
-   "attachments_per_message": 9007199254740993,
-   "attachments_total_bytes": 9007199254740993,
-   "bank_statement_request_bytes": 9007199254740993,
-   "chat_request_bytes": 9007199254740993,
-   "hook_event_bytes": 9007199254740993,
-   "image_bytes": 9007199254740993,
-   "pdf_pages": 9007199254740993,
-   "request_bytes": 9007199254740993,
-   "upload_part_bytes": 9007199254740993
-  }
- },
- "PlatformLimitsRate": {
-  "kind": "object",
-  "sample": {
-   "key": {
-    "limit_per_minute": 9007199254740993,
-    "remaining": 9007199254740993,
-    "reset_in_sec": 9007199254740993
-   },
-   "workspace": {
-    "limit_per_minute": 9007199254740993,
-    "remaining": 9007199254740993,
-    "reset_in_sec": 9007199254740993
-   }
-  }
- },
- "PlatformLimitsRateKey": {
-  "kind": "object",
-  "sample": {
-   "limit_per_minute": 9007199254740993,
-   "remaining": 9007199254740993,
-   "reset_in_sec": 9007199254740993
-  }
- },
- "PlatformLimitsRateWorkspace": {
-  "kind": "object",
-  "sample": {
-   "limit_per_minute": 9007199254740993,
-   "remaining": 9007199254740993,
-   "reset_in_sec": 9007199254740993
-  }
- },
- "PlatformRequest": {
-  "kind": "object",
-  "sample": {
-   "api_key_id": "text",
-   "at": "2026-01-02T03:04:05Z",
-   "client_request_id": "text",
-   "company_id": "text",
-   "cost_tiyn": 9007199254740993,
-   "duration_ms": 9007199254740993,
-   "id": "text",
-   "ip": "text",
-   "method": "text",
-   "path": "text",
-   "query": "text",
-   "request_id": "text",
-   "status": 9007199254740993
-  }
- },
- "PlatformUsage": {
-  "kind": "object",
-  "sample": {
-   "by_company": [
-    {
-     "cache_read_tokens": 9007199254740993,
-     "cache_write_tokens": 9007199254740993,
-     "company_id": "text",
-     "cost_tiyn": 9007199254740993,
-     "input_tokens": 9007199254740993,
-     "output_tokens": 9007199254740993,
-     "requests": 9007199254740993
-    }
-   ],
-   "by_day": [
-    {
-     "cache_read_tokens": 9007199254740993,
-     "cache_write_tokens": 9007199254740993,
-     "cost_tiyn": 9007199254740993,
-     "day": "text",
-     "input_tokens": 9007199254740993,
-     "output_tokens": 9007199254740993,
-     "requests": 9007199254740993
-    }
-   ],
-   "by_key": [
-    {
-     "api_key_id": "text",
-     "cache_read_tokens": 9007199254740993,
-     "cache_write_tokens": 9007199254740993,
-     "cost_tiyn": 9007199254740993,
-     "input_tokens": 9007199254740993,
-     "output_tokens": 9007199254740993,
-     "requests": 9007199254740993
-    }
-   ],
-   "by_model": [
-    {
-     "cache_read_tokens": 9007199254740993,
-     "cache_write_tokens": 9007199254740993,
-     "cost_tiyn": 9007199254740993,
-     "input_tokens": 9007199254740993,
-     "model": "text",
-     "output_tokens": 9007199254740993,
-     "requests": 9007199254740993
-    }
-   ],
-   "from": "2026-01-02T03:04:05Z",
-   "to": "2026-01-02T03:04:05Z",
-   "totals": {
-    "cache_read_tokens": 9007199254740993,
-    "cache_write_tokens": 9007199254740993,
-    "cost_tiyn": 9007199254740993,
-    "input_tokens": 9007199254740993,
-    "output_tokens": 9007199254740993,
-    "requests": 9007199254740993
-   }
-  }
- },
- "PlatformUsageByCompanyItem": {
-  "kind": "object",
-  "sample": {
-   "cache_read_tokens": 9007199254740993,
-   "cache_write_tokens": 9007199254740993,
-   "company_id": "text",
-   "cost_tiyn": 9007199254740993,
-   "input_tokens": 9007199254740993,
-   "output_tokens": 9007199254740993,
-   "requests": 9007199254740993
-  }
- },
- "PlatformUsageByDayItem": {
-  "kind": "object",
-  "sample": {
-   "cache_read_tokens": 9007199254740993,
-   "cache_write_tokens": 9007199254740993,
-   "cost_tiyn": 9007199254740993,
-   "day": "text",
-   "input_tokens": 9007199254740993,
-   "output_tokens": 9007199254740993,
-   "requests": 9007199254740993
-  }
- },
- "PlatformUsageByKeyItem": {
-  "kind": "object",
-  "sample": {
-   "api_key_id": "text",
-   "cache_read_tokens": 9007199254740993,
-   "cache_write_tokens": 9007199254740993,
-   "cost_tiyn": 9007199254740993,
-   "input_tokens": 9007199254740993,
-   "output_tokens": 9007199254740993,
-   "requests": 9007199254740993
-  }
- },
- "PlatformUsageByModelItem": {
-  "kind": "object",
-  "sample": {
-   "cache_read_tokens": 9007199254740993,
-   "cache_write_tokens": 9007199254740993,
-   "cost_tiyn": 9007199254740993,
-   "input_tokens": 9007199254740993,
-   "model": "text",
-   "output_tokens": 9007199254740993,
-   "requests": 9007199254740993
-  }
- },
- "PlatformUsageTotals": {
-  "kind": "object",
-  "sample": {
-   "cache_read_tokens": 9007199254740993,
-   "cache_write_tokens": 9007199254740993,
-   "cost_tiyn": 9007199254740993,
-   "input_tokens": 9007199254740993,
-   "output_tokens": 9007199254740993,
-   "requests": 9007199254740993
+   "enabled": true
   }
  },
  "ProposalAccount": {
@@ -7378,39 +6532,6 @@
    "title": "text"
   }
  },
- "UsageRate": {
-  "kind": "object",
-  "sample": {
-   "cache_read_per_mtok_tiyn": 9007199254740993,
-   "cache_write_1h_per_mtok_tiyn": 9007199254740993,
-   "cache_write_per_mtok_tiyn": 9007199254740993,
-   "effective_from": "2026-01-02T03:04:05Z",
-   "input_per_mtok_tiyn": 9007199254740993,
-   "long_context": {
-    "above_tokens": 9007199254740993,
-    "cache_read_per_mtok_tiyn": 9007199254740993,
-    "cache_write_1h_per_mtok_tiyn": 9007199254740993,
-    "cache_write_per_mtok_tiyn": 9007199254740993,
-    "input_per_mtok_tiyn": 9007199254740993,
-    "output_per_mtok_tiyn": 9007199254740993
-   },
-   "model": "text",
-   "output_per_mtok_tiyn": 9007199254740993,
-   "title": "text",
-   "web_search_per_1k_tiyn": 9007199254740993
-  }
- },
- "UsageRateLongContext": {
-  "kind": "object",
-  "sample": {
-   "above_tokens": 9007199254740993,
-   "cache_read_per_mtok_tiyn": 9007199254740993,
-   "cache_write_1h_per_mtok_tiyn": 9007199254740993,
-   "cache_write_per_mtok_tiyn": 9007199254740993,
-   "input_per_mtok_tiyn": 9007199254740993,
-   "output_per_mtok_tiyn": 9007199254740993
-  }
- },
  "VerifyCheck": {
   "kind": "object",
   "sample": {
@@ -8103,64 +7224,6 @@
    "state": "connected"
   }
  },
- "WebhookEventPaymentFailed": {
-  "kind": "object",
-  "sample": {
-   "company_id": "text",
-   "created_at": "2026-01-02T03:04:05Z",
-   "data": {
-    "amount_tiyn": 9007199254740993,
-    "currency": "text",
-    "invoice_number": "text",
-    "payment_id": "text",
-    "purpose": "text",
-    "vat_tiyn": 9007199254740993
-   },
-   "id": "text",
-   "type": "payment.failed",
-   "workspace_id": "text"
-  }
- },
- "WebhookEventPaymentFailedData": {
-  "kind": "object",
-  "sample": {
-   "amount_tiyn": 9007199254740993,
-   "currency": "text",
-   "invoice_number": "text",
-   "payment_id": "text",
-   "purpose": "text",
-   "vat_tiyn": 9007199254740993
-  }
- },
- "WebhookEventPaymentSucceeded": {
-  "kind": "object",
-  "sample": {
-   "company_id": "text",
-   "created_at": "2026-01-02T03:04:05Z",
-   "data": {
-    "amount_tiyn": 9007199254740993,
-    "currency": "text",
-    "invoice_number": "text",
-    "payment_id": "text",
-    "purpose": "text",
-    "vat_tiyn": 9007199254740993
-   },
-   "id": "text",
-   "type": "payment.succeeded",
-   "workspace_id": "text"
-  }
- },
- "WebhookEventPaymentSucceededData": {
-  "kind": "object",
-  "sample": {
-   "amount_tiyn": 9007199254740993,
-   "currency": "text",
-   "invoice_number": "text",
-   "payment_id": "text",
-   "purpose": "text",
-   "vat_tiyn": 9007199254740993
-  }
- },
  "WebhookEventPing": {
   "kind": "object",
   "sample": {
@@ -8411,15 +7474,6 @@
    "endpoint_id": "text",
    "secret": "text",
    "secret_note": "text"
-  }
- },
- "WebhookUsage": {
-  "kind": "object",
-  "sample": {
-   "month": "text",
-   "monthly_free_messages": 9007199254740993,
-   "over_limit": 9007199254740993,
-   "sent": 9007199254740993
   }
  },
  "WorkspacePlan": {

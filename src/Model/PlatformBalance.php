@@ -10,17 +10,17 @@ use Tungo\Sdk\Internal\Json;
 use Tungo\Sdk\Internal\Wire;
 
 /**
- * Что можно упомянуть через «(at)»
+ * Остаток баланса платформы организации. Пополняет владелец или админ в кабинете; история движений и расход — там же.
  */
-final readonly class ChatMentionSearch implements \JsonSerializable
+final readonly class PlatformBalance implements \JsonSerializable
 {
     /**
-     * @param list<ChatMentionItem> $data Найденное, по видам в порядке запроса; внутри вида — свежие сверху
-     * @param list<ChatMentionUnavailable> $unavailable Виды, по которым поиск сейчас невозможен, и почему: кабинет прячет раздел или показывает причину
+     * @param int $balanceTiyn Остаток баланса платформы в тиынах (1 ₸ = 100 тиын; показывать значение / 100 ₸)
+     * @param bool $enabled Включена ли платформа: false — вызовы по ключам и автоматизации стоят (402 platform_disabled), даже при остатке
      */
     public function __construct(
-        public array $data,
-        public array $unavailable,
+        public int $balanceTiyn,
+        public bool $enabled,
     ) {
     }
 
@@ -31,7 +31,7 @@ final readonly class ChatMentionSearch implements \JsonSerializable
      */
     public static function fromArray(array $data): self
     {
-        return self::fromValue($data, 'ChatMentionSearch');
+        return self::fromValue($data, 'PlatformBalance');
     }
 
     /**
@@ -42,8 +42,8 @@ final readonly class ChatMentionSearch implements \JsonSerializable
         $data = Wire::asObject($value, $path);
 
         return new self(
-            data: Wire::req($data, 'data', $path, static fn (mixed $v, string $p) => Wire::asList($v, $p, ChatMentionItem::fromValue(...))),
-            unavailable: Wire::req($data, 'unavailable', $path, static fn (mixed $v, string $p) => Wire::asList($v, $p, ChatMentionUnavailable::fromValue(...))),
+            balanceTiyn: Wire::req($data, 'balance_tiyn', $path, Wire::asInt(...)),
+            enabled: Wire::req($data, 'enabled', $path, Wire::asBool(...)),
         );
     }
 
@@ -63,8 +63,8 @@ final readonly class ChatMentionSearch implements \JsonSerializable
     public function jsonSerialize(): \stdClass
     {
         $o = [];
-        $o['data'] = Wire::list($this->data);
-        $o['unavailable'] = Wire::list($this->unavailable);
+        $o['balance_tiyn'] = $this->balanceTiyn;
+        $o['enabled'] = $this->enabled;
 
         return (object) $o;
     }

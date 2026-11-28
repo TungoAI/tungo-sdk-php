@@ -11,10 +11,11 @@ use Tungo\Sdk\Error\TungoError;
 use Tungo\Sdk\Internal\Engine;
 use Tungo\Sdk\Internal\Operation;
 use Tungo\Sdk\Model\ListWorkspacesResponse;
+use Tungo\Sdk\Model\PlatformBalance;
 use Tungo\Sdk\RequestOptions;
 
 /**
- * Организации (workspace), доступные ключу API
+ * Организации (workspace), доступные ключу API, и остаток баланса платформы
  *
  * Reached as $client->workspaces.
  */
@@ -68,6 +69,54 @@ final class WorkspacesResource
             $options,
             ListWorkspacesResponse::fromValue(...),
             'ListWorkspacesResponse',
+        );
+    }
+
+    /**
+     * Остаток баланса платформы
+     *
+     * GET /v1/workspaces/{ws}/platform/balance
+     *
+     * @param string|null $workspaceId workspace id (ws_...); the client's default workspace when null
+     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
+     *
+     * @return PlatformBalance
+     *
+     * @throws TungoError
+     */
+    public function getBalance(
+        ?string $workspaceId = null,
+        ?RequestOptions $options = null,
+    ): PlatformBalance
+    {
+        return $this->getBalanceWithResponse($workspaceId, $options)->data;
+    }
+
+    /**
+     * The same call, returning the decoded body together with the HTTP details (status, headers, request id, rate limit). Остаток баланса платформы
+     *
+     * GET /v1/workspaces/{ws}/platform/balance
+     *
+     * @param string|null $workspaceId workspace id (ws_...); the client's default workspace when null
+     * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
+     *
+     * @return ApiResponse<PlatformBalance>
+     *
+     * @throws TungoError
+     */
+    public function getBalanceWithResponse(
+        ?string $workspaceId = null,
+        ?RequestOptions $options = null,
+    ): ApiResponse
+    {
+        return $this->engine->json(
+            new Operation(
+                'GET',
+                '/v1/workspaces/' . $this->engine->workspace($workspaceId) . '/platform/balance',
+            ),
+            $options,
+            PlatformBalance::fromValue(...),
+            'PlatformBalance',
         );
     }
 }

@@ -3,9 +3,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo02.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" />
-  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" width="240" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-php/main/.github/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-php/main/.github/logo.svg" />
+  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/tungo-sdk-php/main/.github/logo.svg" width="240" />
 </picture>
 
 # Tungo SDK для PHP
@@ -18,7 +18,7 @@
 
 [English](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.md) · **Русский** · [Қазақша](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.kk.md)
 
-[tungo.kz](https://tungo.kz) · [Быстрый старт](#быстрый-старт) · [Справочник API](#справочник-api) · [История изменений](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) · [Обращения](https://github.com/TungoAI/tungo-sdk-php/issues)
+[tungo.kz](https://tungo.kz) · [Быстрый старт](#быстрый-старт) · [Справочник API](#справочник-api) · [История изменений](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) · [Поддержка](https://app.tungo.kz)
 
 </div>
 
@@ -28,17 +28,17 @@
 
 Библиотека создаётся из OpenAPI-контракта API, поэтому её методы и модели всегда соответствуют контракту, из которого она собрана.
 
-> Полная версия с примечаниями, относящимися только к этому языку, — в [английском README](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.md).
-
 ## Требования
 
-Поддерживаемые версии и зависимости перечислены в [английском README](https://github.com/TungoAI/tungo-sdk-php/blob/main/README.md#requirements).
+PHP 8.2 или новее (64-битный) с расширениями `curl` и `json`. Библиотека зависит от интерфейсов PSR HTTP (`psr/http-client`, `psr/http-factory`, `psr/http-message`), `php-http/discovery` и `nyholm/psr7`; она тестируется на PHP 8.2, 8.3, 8.4 и 8.5.
 
 ## Установка
 
 ```bash
 composer require tungo/sdk
 ```
+
+`php-http/discovery` поставляет необязательный плагин Composer. Composer спрашивает, включить ли его; SDK работает в обоих случаях, поэтому при неинтерактивной установке можно ответить заранее командой `composer config allow-plugins.php-http/discovery false`.
 
 ## Быстрый старт
 
@@ -107,6 +107,15 @@ if ($response->rateLimit !== null) {
 $client->close();
 ```
 
+Запросы отправляет встроенный curl-транспорт, который переиспользует соединение, соблюдает тайм-ауты и отдаёт потоки постепенно. Передайте `httpClient`, чтобы вместо него использовать любой клиент PSR-18.
+
+- Клиент Guzzle соблюдает тайм-ауты отдельного запроса, никогда не следует перенаправлениям и отдаёт события потока по мере поступления, каким бы ни был его обработчик. С потоковым обработчиком Guzzle (его клиент по умолчанию использует для потоков, пока включён `allow_url_fopen`) тайм-аут простоя и отмена работают точно. С curl-обработчиками Guzzle (явный `CurlHandler` или `CurlMultiHandler` либо любой клиент по умолчанию при выключенном `allow_url_fopen`) тайм-аут простоя округляется вверх до целых секунд и срабатывает примерно на пять секунд позже, отмена замечается при поступлении следующих данных, а на PHP 8.2 и 8.3 поток, который вы покинули досрочно, закрывается вызовом `$stream->close()`, следующим запросом или в конце скрипта, а не сразу (PHP 8.4 и новее закрывают его сразу). Собственный обработчик, буферизующий ответ, отдаёт события только после получения ответа целиком; если он оборачивает curl-обработчик, укажите это: `transport: new GuzzleTransport($guzzle, curlHandler: true)`.
+- С любым другим клиентом PSR-18 тайм-ауты и перенаправления нужно настраивать в самом клиенте, отмена проверяется только между запросами, а клиент, буферизующий ответы, отдаёт события потока только по завершении ответа.
+
+`transport` принимает вашу собственную реализацию `Tungo\Sdk\Transport\Transport`. Фабрики PSR-17 находит `php-http/discovery`, либо их можно передать явно.
+
+Отмена кооперативная: `Tungo\Sdk\CancellationToken` (или ваша собственная `Cancellation`) опрашивается, пока SDK ждёт сеть, паузу перед повтором или очередной опрос, и выбрасывает `CancelledError`.
+
 ## Ошибки
 
 Любой сбой — подтип базовой ошибки SDK. Ответ с HTTP-ошибкой превращается в ошибку API, тип которой выбирается по полю `error.type` тела ответа, а если тело не является стандартной ошибкой API — по HTTP-статусу:
@@ -159,6 +168,12 @@ try {
 }
 ```
 
+Все классы ошибок находятся в `Tungo\Sdk\Error`: `ApiError` с `InvalidRequestError`, `AuthenticationError`, `PaymentRequiredError`, `PermissionError`, `NotFoundError`, `ConflictError`, `GoneError`, `LimitError`, `ServerError` (`api_error`) и `UnavailableError`; `ConnectionError`, `TimeoutError` (`PollTimeoutError` для помощников ожидания), `DecodeError`, `ConfigError`, `ValidationError`, `CancelledError`, `PaginationError` и `WebhookVerificationError`. `ApiError::$extra` содержит все остальные свойства объекта ошибки, например `resets_at` или `permission`.
+
+`DecodeError` означает, что API ответил успешным статусом, но тело не соответствует контракту (не JSON, обрезано, нет обязательного поля). Сам запрос был принят и выполнен, поэтому не повторяйте из-за этой ошибки запись: `$e->status`, `$e->requestId` и `$e->body` (исходный ответ) показывают, что сделал сервер. SDK никогда её не повторяет. Ход чата может завершиться ошибкой и внутри ответа `200`: `ask()` выбрасывает первую запись из `errors` хода как соответствующую `ApiError` (передайте `throwOnError: false`, чтобы читать `->errors` самостоятельно), ровно так же, как `accumulate()` делает это для потока.
+
+Исключения никогда не содержат ключ API: запрос к ним не прикрепляется, аргументы, которые его содержат, помечены `#[\SensitiveParameter]`, а исключение вашего HTTP-клиента (которое содержит запрос) заменяется сводкой в `getPrevious()`.
+
 ## Повторы и тайм-ауты
 
 Запрос повторяется до 2 раз (всего 3 попытки) при ошибках соединения, тайм-аутах и статусах 408, 429, 500, 502, 503 и 504, но только когда повтор безопасен: запросы `GET`, `HEAD`, `PUT` и `DELETE`, а также `POST` и `PATCH` тех операций, у которых контракт объявляет заголовок `Idempotency-Key`. Для них SDK сам создаёт случайный ключ и использует его во всех попытках; можно передать свой. Другие операции ключ не отправляют, даже переданный: API его там не учитывает.
@@ -188,6 +203,8 @@ $run = $client->automations->cancelRun('run_01h455vb4pex5vsknk084sn02q', options
 echo 'run ', $run->id, ' cancel requested: ', $run->cancelRequested ? 'yes' : 'no', PHP_EOL;
 ```
 
+`retryBaseDelay` и `retryMaxDelay` клиента меняют паузу между повторами. `Retry-After`, равный нулю или указывающий в прошлое, не означает «сразу»: используется вычисленная пауза. С PSR-18-клиентом, отличным от Guzzle, действует тайм-аут этого клиента.
+
 ## Постраничная выдача
 
 Списки выдаются по курсору (`{ data, next_cursor }`). Обычный метод возвращает одну типизированную страницу, которая знает, есть ли следующая, и умеет её запросить. Вариант с автоматическим перелистыванием — ленивый итератор: он запрашивает следующую страницу только когда она нужна, сохраняет ваши фильтры и прекращает запросы, как только вы прекращаете обход.
@@ -213,6 +230,8 @@ foreach ($client->proposals->listAll(limit: 50, status: 'previewed') as $proposa
     }
 }
 ```
+
+`Page` поддерживает перебор и подсчёт; `$page->body` — весь типизированный ответ, а в `$page->response` есть статус, заголовки, идентификатор запроса и лимит запросов. `...All()` выбрасывает `PaginationError`, а не зацикливается, когда API возвращает курсор, который уже возвращал.
 
 ## Потоковая передача
 
@@ -245,6 +264,29 @@ $result = $client->chat
     ->createStream(new ChatMessageRequest(message: 'Итог одной строкой'))
     ->accumulate();
 echo $result->text, PHP_EOL;
+```
+
+`chat->listEvents()`, `feed->listEvents()` и `batches->listEvents()` возвращают поток одного и того же вида; передайте `lastEventId:`, чтобы возобновить его после разрыва. `rawEvents()` выдаёт события в том виде, в каком они получены (имя, данные, id, retry). Тайм-аут простоя — 120 s; его можно задать для клиента (`streamIdleTimeout`) или для запроса (`RequestOptions::$idleTimeout`).
+
+Ход завершён, только когда пришло его событие `done`. Если поток заканчивается без него, цикл по событиям просто завершается, но `accumulate()` выбрасывает `DecodeError` («stream ended before completion», с полученным к этому моменту текстом в `$e->body`), а не возвращает половину ответа. Ответ `2xx` на потоковый вызов, который не является `text/event-stream`, тоже вызывает `DecodeError`. Исключение — завершённый ход чата, который API воспроизводит при повторном `Idempotency-Key` (`application/json` с `Idempotent-Replayed: true`): его сохранённый результат приходит в виде событий этого хода и заканчивается событиями `next` (дальнейшие вопросы и следующее действие, если они есть) и `done`.
+
+## Скачивание файлов
+
+Операции, которые отвечают файлом (`chat.download_file` — файлы Excel, Word, PDF и CSV, собранные ИИ; `proposals.export` и `batches.export` — xlsx, csv или pdf), возвращают скачанный файл: его байты, имя файла из заголовка `Content-Disposition` (UTF-8 `filename*`, если он есть, иначе `filename`; имени нет, если сервер его не прислал) и `Content-Type`. Файл целиком читается в память. Ошибки, повторы и таймауты — такие же, как у остальных запросов. Имя файла — предложение сервера, а не безопасный путь: не стройте из него путь без проверки.
+
+```php
+use Tungo\Sdk\Model\GetCompanyProposalExportFormat;
+use Tungo\Sdk\TungoClient;
+
+$client = new TungoClient(companyId: 'co_01h455vb4pex5vsknk084sn02q');
+
+// The file is held in memory: its bytes, the name from Content-Disposition and the content type.
+$file = $client->proposals->export('P-000123', format: GetCompanyProposalExportFormat::Pdf);
+
+// The name comes from the server: keep only its last segment before using it as a path.
+$path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . basename($file->filename ?? 'proposal.pdf');
+file_put_contents($path, $file->content);
+echo 'saved ', $file->size(), ' bytes (', $file->contentType ?? 'unknown type', ') to ', $path, PHP_EOL;
 ```
 
 ## Вебхуки
@@ -290,6 +332,10 @@ $valid = TungoWebhooks::verifyHookSignature('{"order_id":1532}', 'sha256=...', '
 echo $valid ? 'valid' : 'invalid', PHP_EOL;
 ```
 
+`TungoWebhooks::verifyWebhook()` — та же проверка в виде статического метода. Событие типа, неизвестного этой версии SDK, возвращается как `WebhookEventUnknown`. Тело, которое не является объектом JSON с непустым `type`, отклоняется с причиной `invalid_payload`: ответьте на него `2xx`, если не хотите повторной доставки. Событие с верной подписью, данные которого не соответствуют контракту этой версии SDK (нет обязательного поля, значение неверного типа), возвращается как `WebhookEventUnknown` с исходным типом и всеми данными — так же, как тип, неизвестный SDK.
+
+`Idempotency-Key` у `sendHook()` — это ключ из параметров запроса, иначе `eventId`, иначе случайный UUID, поэтому повторный идентификатор события API отбрасывает как дубликат.
+
 ## Деньги
 
 API передаёт суммы в тиынах (1/100 тенге) 64-битными целыми числами. Денежные функции переводят десятичные строки и точные десятичные значения в тиыны без погрешности дробных чисел, округляя половину от нуля (`"1.005"` → `101`), и форматируют тиыны для показа (`4500000` → `45 000,00 ₸`). Некорректный ввод вызывает типизированную ошибку.
@@ -312,27 +358,53 @@ try {
 }
 ```
 
+`toTiyn()` принимает также `int` (целые тенге) и `float`, который переводится через его кратчайшую десятичную запись, однозначно восстанавливающую число, поэтому `1.005` даёт `101` в любой версии PHP.
+
+## Модели
+
+Запросы и ответы — классы `final readonly` в `Tungo\Sdk\Model`, создаваемые с именованными аргументами и возвращаемые каждым методом:
+
+- `Model::fromArray($array)` создаёт модель из разобранного JSON; `->toArray()` и `json_encode($model)` возвращают её в формате передачи.
+- Перечисления — это backed enum. Свойство перечислимого типа содержит вариант перечисления или исходную строку, если API прислал значение, неизвестное этой версии SDK, поэтому новые значения никогда не ломают разбор.
+- Объединения с дискриминатором — это интерфейсы (`ChatEvent`, `WebhookEvent`, ...), реализованные отдельным классом для каждого варианта, плюс класс `...Unknown` для будущих вариантов. Остальные объединения — нативные объединённые типы PHP.
+- Неизвестные свойства ответа игнорируются. Целые числа 64-битные и никогда не проходят через float. Даты остаются строками RFC 3339.
+- Чтобы отправить явный `null` для необязательного свойства (семантика PATCH), укажите его имя в формате передачи в `explicitNulls`: `new WebhookEndpointPatch(explicitNulls: ['channels'])`. Пустой массив отправляется как `[]`.
+
+## Помощники для долгих операций
+
+```php
+// Start a scenario and wait for its run; PollTimeoutError after 120 s.
+$run = $client->runScenarioAndWait('scn_01h455vb4pex5vsknk084sn02q', timeout: 120.0);
+
+// Or wait for something that is already running.
+$run = $client->waitForRun('run_01h455vb4pex5vsknk084sn02q');
+$job = $client->waitForBatch('bat_01h455vb4pex5vsknk084sn02q', timeout: 600.0);
+
+// Upload a bank statement to be parsed into proposals.
+$job = $client->uploadBankStatement('statement.txt', (string) file_get_contents('statement.txt'), isPlainText: true);
+```
+
+Помощники ожидания опрашивают с паузой, растущей от 1 s до 5 s, и выбрасывают `Tungo\Sdk\Error\PollTimeoutError` (это `TimeoutError`), когда истекает срок: `timeout`, по умолчанию 600 s (`TungoClient::DEFAULT_WAIT_TIMEOUT`). `CancelledError` выбрасывается, когда срабатывает отмена из параметров запроса.
+
 ## Справочник API
 
-Создано из контракта API платформы Tungo: **ресурсов — 15, методов — 100, типов событий вебхуков — 22**.
+Создано из контракта API платформы Tungo: **ресурсов — 13, методов — 83, типов событий вебхуков — 20**.
 
 | Ресурс | Описание | Методы |
 | --- | --- | --- |
-| `$client->workspaces` | Организации (workspace), доступные ключу API | `list` |
+| `$client->workspaces` | Организации (workspace), доступные ключу API, и остаток баланса платформы | `list` · `getBalance` |
 | `$client->companies` | Компании организации и их карточки | `list` · `get` |
-| `$client->platform` | Баланс платформы, книга движений, отчёты о расходе, лимиты, аудит и тарифы моделей | `listUsageRates` · `getAccount` · `getAudit / getAuditAll` · `getLedger / getLedgerAll` · `listLimits` · `listRequests / listRequestsAll` · `getUsage` |
-| `$client->apiKeys` | Сведения о текущем ключе API и статистика его расхода | `getCurrent` · `getCurrentUsage` · `getUsage` |
-| `$client->webhooks` | Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи | `listEndpoints / listEndpointsAll` · `createEndpoint` · `getEndpoint` · `updateEndpoint` · `deleteEndpoint` · `listEndpointAttempts / listEndpointAttemptsAll` · `rotateEndpointSecret` · `testEndpoint` · `listEventTypes` · `listMessages / listMessagesAll` · `listMessageAttempts / listMessageAttemptsAll` · `resendMessage` · `getUsage` |
-| `$client->chat` | Диалоги с ИИ-бухгалтером: вопросы, потоковый чат (SSE), подсчёт токенов и история | `list / listAll` · `create / createStream` · `countTokens` · `listFiles / listFilesAll` · `listMentions` · `getRatingOptions` · `listSuggestions` · `createUpload` · `deleteUpload` · `putUploadPart` · `get` · `update` · `delete` · `answer / answerStream` · `listEvents` · `rateMessage` · `deleteMessageRating` · `rate` · `dismissRating` · `stop` · `translateThinking` |
-| `$client->proposals` | Предложения документов ИИ-бухгалтера: просмотр, одобрение записи в 1С и отклонение | `list / listAll` · `approveBatch` · `get` · `approve` · `reject` · `requestApproval` |
+| `$client->apiKeys` | Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут | `getCurrent` |
+| `$client->webhooks` | Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи | `listEndpoints / listEndpointsAll` · `createEndpoint` · `getEndpoint` · `updateEndpoint` · `deleteEndpoint` · `listEndpointAttempts / listEndpointAttemptsAll` · `rotateEndpointSecret` · `testEndpoint` · `listEventTypes` · `listMessages / listMessagesAll` · `listMessageAttempts / listMessageAttemptsAll` · `resendMessage` |
+| `$client->chat` | Диалоги с ИИ-бухгалтером: вопросы, потоковый чат (SSE), подсчёт токенов и история | `list / listAll` · `create / createStream` · `countTokens` · `listFiles / listFilesAll` · `createUpload` · `deleteUpload` · `putUploadPart` · `get` · `delete` · `answer / answerStream` · `listEvents` · `downloadFile` · `stop` |
+| `$client->proposals` | Предложения документов ИИ-бухгалтера: просмотр, одобрение записи в 1С и отклонение | `list / listAll` · `approveBatch` · `get` · `approve` · `export` · `reject` · `requestApproval` |
 | `$client->feed` | Лента событий и предложений компании (страницы и живой поток SSE) | `get / getAll` · `listEvents` |
-| `$client->batches` | Пачки обработки банковских выписок, входящих ЭСФ и DirectBank | `list / listAll` · `createBankStatement` · `createEsfPurchases` · `get` · `listEvents` · `stop` · `getSummary` · `listStatements / listStatementsAll` · `pollDirectbank` |
+| `$client->batches` | Пачки обработки банковских выписок, входящих ЭСФ и DirectBank | `list / listAll` · `createBankStatement` · `createEsfPurchases` · `get` · `listEvents` · `export` · `stop` · `getSummary` · `listStatements / listStatementsAll` · `pollDirectbank` |
 | `$client->esf` | Входящие и исходящие электронные счета-фактуры (ИС ЭСФ) | `getIncoming / getIncomingAll` · `getOutgoing / getOutgoingAll` |
 | `$client->forms` | Налоговые формы (ФНО 100.00 и др.): сборка, проверка ИСНА и разрывы данных | `list` · `build` · `listDataGaps` · `getIsna` · `listNotes` |
 | `$client->onec` | Состояние подключения компании к базе 1С | `getStatus` |
-| `$client->automations` | Автоматизации компании: входящие хуки, сценарии, цепочки шагов, запуски и уровень автономности ИИ | `postHook` · `listHooks` · `createHook` · `getHook` · `updateHook` · `deleteHook` · `rotateHook` · `testHook` · `listRuns / listRunsAll` · `getRun` · `cancelRun` · `retryRun` · `listScenarios` · `createScenario` · `getScenario` · `putScenario` · `updateScenario` · `deleteScenario` · `runScenario` · `getState` · `putState` · `getAutonomy` · `putAutonomy` |
+| `$client->automations` | Автоматизации компании: входящие хуки, сценарии, цепочки шагов, запуски и уровень автономности ИИ | `postHook` · `listHooks` · `createHook` · `getHook` · `updateHook` · `deleteHook` · `rotateHook` · `testHook` · `listRuns / listRunsAll` · `getRun` · `cancelRun` · `retryRun` · `listScenarios` · `createScenario` · `getScenario` · `putScenario` · `updateScenario` · `deleteScenario` · `runScenario` · `getState` · `putState` · `getAutonomy` |
 | `$client->verification` | Публичная проверка электронной подписи документов Tungo: по коду, по файлу, по блоку QR и ключи подписи (без ключа API) | `listKeys` · `verifyQr` · `get` · `check` |
-| `$client->releases` | Публичный список загрузок: расширение 1С и Tungo Connector (без ключа API) | `list` |
 
 ## Другие SDK
 
@@ -342,7 +414,7 @@ try {
 | --- | --- | --- |
 | TypeScript | [tungo-sdk-typescript](https://github.com/TungoAI/tungo-sdk-typescript) | `@tungoai/sdk` |
 | Python | [tungo-sdk-python](https://github.com/TungoAI/tungo-sdk-python) | `tungoai` |
-| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go` |
+| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go/v2` |
 | Rust | [tungo-sdk-rust](https://github.com/TungoAI/tungo-sdk-rust) | `tungo-sdk` |
 | **PHP** | [tungo-sdk-php](https://github.com/TungoAI/tungo-sdk-php) | `tungo/sdk` |
 | Java | [tungo-sdk-java](https://github.com/TungoAI/tungo-sdk-java) | `kz.tungo:tungo-sdk` |
@@ -353,9 +425,9 @@ try {
 
 ## Версии и поддержка
 
-Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md). Этот README описывает версию 1.0.0.
+Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md). Этот README описывает версию 2.0.0.
 
-Код создаётся генератором: пишите о проблемах и идеях в [обращения](https://github.com/TungoAI/tungo-sdk-php/issues), а не присылайте правки к созданным файлам. Об уязвимости сообщайте по [политике безопасности](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md).
+С вопросами и проблемами обращайтесь в поддержку в [личном кабинете Tungo](https://app.tungo.kz). Код создаётся генератором из контракта API, и правка созданного файла затирается при следующей генерации, поэтому опишите нужное изменение в обращении, а не присылайте pull request. Об уязвимости сообщайте по [политике безопасности](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md).
 
 ## Лицензия
 

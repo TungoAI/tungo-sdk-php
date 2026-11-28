@@ -22,6 +22,7 @@ use Tungo\Sdk\Error\ServerError;
 use Tungo\Sdk\Error\UnavailableError;
 use Tungo\Sdk\Error\ValidationError;
 use Tungo\Sdk\Error\WebhookVerificationError;
+use Tungo\Sdk\Internal\ContentDisposition;
 use Tungo\Sdk\Internal\Engine;
 use Tungo\Sdk\Internal\Retry;
 use Tungo\Sdk\Internal\Unions;
@@ -43,6 +44,7 @@ final class ConformanceTest extends TestCase
     private const SECTIONS = [
         'webhook_verification', 'hook_signature', 'money', 'bin_iin', 'errors', 'retry_after',
         'backoff', 'retry_policy', 'path_segment', 'query', 'sse', 'chat_stream', 'chat_stream_replay',
+        'content_disposition',
     ];
 
     private const ERROR_CLASSES = [
@@ -335,6 +337,16 @@ final class ConformanceTest extends TestCase
     /**
      * @param array<string, mixed> $case
      */
+    #[DataProvider('contentDispositionCases')]
+    public function testContentDisposition(array $case): void
+    {
+        $header = $case['header'] === null ? null : self::text($case['header']);
+        self::assertSame(self::arr($case['expect'])['filename'], ContentDisposition::filename($header));
+    }
+
+    /**
+     * @param array<string, mixed> $case
+     */
     #[DataProvider('queryCases')]
     public function testQuery(array $case): void
     {
@@ -560,6 +572,12 @@ final class ConformanceTest extends TestCase
     public static function formatTiynCases(): \Generator
     {
         yield from self::cases('money', 'format_tiyn');
+    }
+
+    /** @return \Generator<string, array{0: array<string, mixed>}> */
+    public static function contentDispositionCases(): \Generator
+    {
+        yield from self::cases('content_disposition', null);
     }
 
     /** @return \Generator<string, array{0: array<string, mixed>}> */

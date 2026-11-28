@@ -18,19 +18,15 @@ use Tungo\Sdk\Model\AutomationStateInput;
 use Tungo\Sdk\Model\BankStatementJobRequest;
 use Tungo\Sdk\Model\BatchApproveRequest;
 use Tungo\Sdk\Model\ChatAnswerRequest;
-use Tungo\Sdk\Model\ChatDialogPatch;
-use Tungo\Sdk\Model\ChatDialogRatingBody;
-use Tungo\Sdk\Model\ChatMessageRatingBody;
 use Tungo\Sdk\Model\ChatMessageRequest;
 use Tungo\Sdk\Model\ChatTokenCountRequest;
 use Tungo\Sdk\Model\ChatUploadCreate;
-use Tungo\Sdk\Model\CompanyAutonomyInput;
 use Tungo\Sdk\Model\DataGaps;
 use Tungo\Sdk\Model\EsfPurchasesJobRequest;
 use Tungo\Sdk\Model\FeedSection;
+use Tungo\Sdk\Model\GetCompanyBatchExportFormat;
+use Tungo\Sdk\Model\GetCompanyProposalExportFormat;
 use Tungo\Sdk\Model\ListCompanyChatFilesFormat;
-use Tungo\Sdk\Model\ListCompanyChatRatingOptionsLang;
-use Tungo\Sdk\Model\ListCompanyChatSuggestionsLang;
 use Tungo\Sdk\Model\ListCompanyProposalsApprovalRequested;
 use Tungo\Sdk\Model\ListWorkspaceWebhooksEndpointAttemptsStatus;
 use Tungo\Sdk\Model\ProposalApprovalRequestBody;
@@ -44,12 +40,12 @@ use Tungo\Sdk\Tests\Support\OperationTestCase;
 use Tungo\Sdk\TungoClient;
 
 /**
- * Calls every method of every resource (200 cases) against the mock server and
+ * Calls every method of every resource (163 cases) against the mock server and
  * checks the request that was sent and the typed result that was decoded.
  */
 final class OperationsTest extends OperationTestCase
 {
-    public const CASES = 200;
+    public const CASES = 163;
 
     /**
      * @param array<string, mixed>        $spec
@@ -79,6 +75,14 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'workspaces.list#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->workspaces->listWithResponse(),
         ];
+        yield 'workspaces.get_balance' => [
+            ['key' => 'workspaces.get_balance', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/balance', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
+            static fn (TungoClient $c): mixed => $c->workspaces->getBalance(workspaceId: 'ws 1'),
+        ];
+        yield 'workspaces.get_balance#response' => [
+            ['key' => 'workspaces.get_balance#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/balance', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
+            static fn (TungoClient $c): mixed => $c->workspaces->getBalanceWithResponse(workspaceId: 'ws 1'),
+        ];
         yield 'companies.list' => [
             ['key' => 'companies.list', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/companies', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->companies->list(),
@@ -95,62 +99,6 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'companies.get#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/companies/co%201', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->companies->getWithResponse(companyId: 'co 1'),
         ];
-        yield 'platform.list_usage_rates' => [
-            ['key' => 'platform.list_usage_rates', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/usage-rates', 'query' => '', 'auth' => 'public', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->listUsageRates(),
-        ];
-        yield 'platform.list_usage_rates#response' => [
-            ['key' => 'platform.list_usage_rates#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/usage-rates', 'query' => '', 'auth' => 'public', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->listUsageRatesWithResponse(),
-        ];
-        yield 'platform.get_account' => [
-            ['key' => 'platform.get_account', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/account', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getAccount(workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_account#response' => [
-            ['key' => 'platform.get_account#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/account', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getAccountWithResponse(workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_audit' => [
-            ['key' => 'platform.get_audit', 'kind' => 'page', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/audit', 'query' => 'action=a%20b%2Bc%2F%D0%B4&api_key_id=a%20b%2Bc%2F%D0%B4&cursor=c%201&from=2026-01-02T03%3A04%3A05%2B05%3A00&limit=7&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getAudit(action: 'a b+c/д', apiKeyId: 'a b+c/д', cursor: 'c 1', from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), limit: 7, to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_audit#all' => [
-            ['key' => 'platform.get_audit#all', 'kind' => 'all', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/audit', 'query' => 'action=a%20b%2Bc%2F%D0%B4&api_key_id=a%20b%2Bc%2F%D0%B4&from=2026-01-02T03%3A04%3A05%2B05%3A00&limit=7&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getAuditAll(action: 'a b+c/д', apiKeyId: 'a b+c/д', from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), limit: 7, to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_ledger' => [
-            ['key' => 'platform.get_ledger', 'kind' => 'page', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/ledger', 'query' => 'cursor=c%201&limit=7', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getLedger(cursor: 'c 1', limit: 7, workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_ledger#all' => [
-            ['key' => 'platform.get_ledger#all', 'kind' => 'all', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/ledger', 'query' => 'limit=7', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getLedgerAll(limit: 7, workspaceId: 'ws 1'),
-        ];
-        yield 'platform.list_limits' => [
-            ['key' => 'platform.list_limits', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/limits', 'query' => 'api_key_id=a%20b%2Bc%2F%D0%B4', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->listLimits(apiKeyId: 'a b+c/д', workspaceId: 'ws 1'),
-        ];
-        yield 'platform.list_limits#response' => [
-            ['key' => 'platform.list_limits#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/limits', 'query' => 'api_key_id=a%20b%2Bc%2F%D0%B4', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->listLimitsWithResponse(apiKeyId: 'a b+c/д', workspaceId: 'ws 1'),
-        ];
-        yield 'platform.list_requests' => [
-            ['key' => 'platform.list_requests', 'kind' => 'page', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/requests', 'query' => 'api_key_id=a%20b%2Bc%2F%D0%B4&client_request_id=a%20b%2Bc%2F%D0%B4&cursor=c%201&from=2026-01-02T03%3A04%3A05%2B05%3A00&limit=7&path=a%20b%2Bc%2F%D0%B4&request_id=a%20b%2Bc%2F%D0%B4&status=7&status_max=7&status_min=7&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->listRequests(apiKeyId: 'a b+c/д', clientRequestId: 'a b+c/д', cursor: 'c 1', from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), limit: 7, path: 'a b+c/д', requestId: 'a b+c/д', status: 7, statusMax: 7, statusMin: 7, to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
-        yield 'platform.list_requests#all' => [
-            ['key' => 'platform.list_requests#all', 'kind' => 'all', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/requests', 'query' => 'api_key_id=a%20b%2Bc%2F%D0%B4&client_request_id=a%20b%2Bc%2F%D0%B4&from=2026-01-02T03%3A04%3A05%2B05%3A00&limit=7&path=a%20b%2Bc%2F%D0%B4&request_id=a%20b%2Bc%2F%D0%B4&status=7&status_max=7&status_min=7&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->listRequestsAll(apiKeyId: 'a b+c/д', clientRequestId: 'a b+c/д', from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), limit: 7, path: 'a b+c/д', requestId: 'a b+c/д', status: 7, statusMax: 7, statusMin: 7, to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_usage' => [
-            ['key' => 'platform.get_usage', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/usage', 'query' => 'from=2026-01-02T03%3A04%3A05%2B05%3A00&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getUsage(from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
-        yield 'platform.get_usage#response' => [
-            ['key' => 'platform.get_usage#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/platform/usage', 'query' => 'from=2026-01-02T03%3A04%3A05%2B05%3A00&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->platform->getUsageWithResponse(from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
         yield 'api_keys.get_current' => [
             ['key' => 'api_keys.get_current', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/api-key', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->apiKeys->getCurrent(),
@@ -158,22 +106,6 @@ final class OperationsTest extends OperationTestCase
         yield 'api_keys.get_current#response' => [
             ['key' => 'api_keys.get_current#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/api-key', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->apiKeys->getCurrentWithResponse(),
-        ];
-        yield 'api_keys.get_current_usage' => [
-            ['key' => 'api_keys.get_current_usage', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/api-key/usage', 'query' => 'from=2026-01-02T03%3A04%3A05%2B05%3A00&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->apiKeys->getCurrentUsage(from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00')),
-        ];
-        yield 'api_keys.get_current_usage#response' => [
-            ['key' => 'api_keys.get_current_usage#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/api-key/usage', 'query' => 'from=2026-01-02T03%3A04%3A05%2B05%3A00&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->apiKeys->getCurrentUsageWithResponse(from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00')),
-        ];
-        yield 'api_keys.get_usage' => [
-            ['key' => 'api_keys.get_usage', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/api-keys/id%201%2Fx/usage', 'query' => 'from=2026-01-02T03%3A04%3A05%2B05%3A00&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->apiKeys->getUsage('id 1/x', from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
-        ];
-        yield 'api_keys.get_usage#response' => [
-            ['key' => 'api_keys.get_usage#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/api-keys/id%201%2Fx/usage', 'query' => 'from=2026-01-02T03%3A04%3A05%2B05%3A00&to=2026-01-02T03%3A04%3A05%2B05%3A00', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->apiKeys->getUsageWithResponse('id 1/x', from: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), to: new \DateTimeImmutable('2026-01-02T03:04:05+05:00'), workspaceId: 'ws 1'),
         ];
         yield 'webhooks.list_endpoints' => [
             ['key' => 'webhooks.list_endpoints', 'kind' => 'page', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/webhooks/endpoints', 'query' => 'cursor=c%201&limit=7', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
@@ -271,14 +203,6 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'webhooks.resend_message#response', 'kind' => 'void-response', 'method' => 'POST', 'path' => '/v1/workspaces/ws%201/webhooks/messages/id%201%2Fx/resend', 'query' => '', 'auth' => 'key', 'idempotent' => true, 'status' => 202, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->webhooks->resendMessageWithResponse('id 1/x', body: WebhookResend::fromArray(self::request('webhooks.resend_message')), workspaceId: 'ws 1'),
         ];
-        yield 'webhooks.get_usage' => [
-            ['key' => 'webhooks.get_usage', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/webhooks/usage', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->webhooks->getUsage(workspaceId: 'ws 1'),
-        ];
-        yield 'webhooks.get_usage#response' => [
-            ['key' => 'webhooks.get_usage#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/workspaces/ws%201/webhooks/usage', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->webhooks->getUsageWithResponse(workspaceId: 'ws 1'),
-        ];
         yield 'chat.list' => [
             ['key' => 'chat.list', 'kind' => 'page', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat', 'query' => 'cursor=c%201&limit=7', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->chat->list(cursor: 'c 1', limit: 7, companyId: 'co 1'),
@@ -315,30 +239,6 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'chat.list_files#all', 'kind' => 'all', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/files', 'query' => 'dialog_id=a%20b%2Bc%2F%D0%B4&format=xlsx&limit=7&q=a%20b%2Bc%2F%D0%B4', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->chat->listFilesAll(dialogId: 'a b+c/д', format: ListCompanyChatFilesFormat::from('xlsx'), limit: 7, q: 'a b+c/д', companyId: 'co 1'),
         ];
-        yield 'chat.list_mentions' => [
-            ['key' => 'chat.list_mentions', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/mentions', 'query' => 'limit=7&q=a%20b%2Bc%2F%D0%B4&types=a%20b%2Bc%2F%D0%B4', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->listMentions(limit: 7, q: 'a b+c/д', types: 'a b+c/д', companyId: 'co 1'),
-        ];
-        yield 'chat.list_mentions#response' => [
-            ['key' => 'chat.list_mentions#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/mentions', 'query' => 'limit=7&q=a%20b%2Bc%2F%D0%B4&types=a%20b%2Bc%2F%D0%B4', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->listMentionsWithResponse(limit: 7, q: 'a b+c/д', types: 'a b+c/д', companyId: 'co 1'),
-        ];
-        yield 'chat.get_rating_options' => [
-            ['key' => 'chat.get_rating_options', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/rating-options', 'query' => 'lang=ru', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->getRatingOptions(lang: ListCompanyChatRatingOptionsLang::from('ru'), companyId: 'co 1'),
-        ];
-        yield 'chat.get_rating_options#response' => [
-            ['key' => 'chat.get_rating_options#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/rating-options', 'query' => 'lang=ru', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->getRatingOptionsWithResponse(lang: ListCompanyChatRatingOptionsLang::from('ru'), companyId: 'co 1'),
-        ];
-        yield 'chat.list_suggestions' => [
-            ['key' => 'chat.list_suggestions', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/suggestions', 'query' => 'lang=ru', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->listSuggestions(lang: ListCompanyChatSuggestionsLang::from('ru'), companyId: 'co 1'),
-        ];
-        yield 'chat.list_suggestions#response' => [
-            ['key' => 'chat.list_suggestions#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/suggestions', 'query' => 'lang=ru', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->listSuggestionsWithResponse(lang: ListCompanyChatSuggestionsLang::from('ru'), companyId: 'co 1'),
-        ];
         yield 'chat.create_upload' => [
             ['key' => 'chat.create_upload', 'kind' => 'json', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/uploads', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 201, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->chat->createUpload(body: ChatUploadCreate::fromArray(self::request('chat.create_upload')), companyId: 'co 1'),
@@ -371,14 +271,6 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'chat.get#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->chat->getWithResponse('id 1/x', companyId: 'co 1'),
         ];
-        yield 'chat.update' => [
-            ['key' => 'chat.update', 'kind' => 'json', 'method' => 'PATCH', 'path' => '/v1/companies/co%201/chat/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->update('id 1/x', body: ChatDialogPatch::fromArray(self::request('chat.update')), companyId: 'co 1'),
-        ];
-        yield 'chat.update#response' => [
-            ['key' => 'chat.update#response', 'kind' => 'json-response', 'method' => 'PATCH', 'path' => '/v1/companies/co%201/chat/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->updateWithResponse('id 1/x', body: ChatDialogPatch::fromArray(self::request('chat.update')), companyId: 'co 1'),
-        ];
         yield 'chat.delete' => [
             ['key' => 'chat.delete', 'kind' => 'json', 'method' => 'DELETE', 'path' => '/v1/companies/co%201/chat/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->chat->delete('id 1/x', companyId: 'co 1'),
@@ -403,37 +295,9 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'chat.list_events', 'kind' => 'sse', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/events', 'query' => 'turn=7', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => 'text/event-stream', 'headers' => ['last-event-id' => 'h-lastEventId']],
             static fn (TungoClient $c): mixed => $c->chat->listEvents('id 1/x', turn: 7, lastEventId: 'h-lastEventId', companyId: 'co 1'),
         ];
-        yield 'chat.rate_message' => [
-            ['key' => 'chat.rate_message', 'kind' => 'json', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/messages/id%201%2Fx/rating', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->rateMessage('id 1/x', 'id 1/x', body: ChatMessageRatingBody::fromArray(self::request('chat.rate_message')), companyId: 'co 1'),
-        ];
-        yield 'chat.rate_message#response' => [
-            ['key' => 'chat.rate_message#response', 'kind' => 'json-response', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/messages/id%201%2Fx/rating', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->rateMessageWithResponse('id 1/x', 'id 1/x', body: ChatMessageRatingBody::fromArray(self::request('chat.rate_message')), companyId: 'co 1'),
-        ];
-        yield 'chat.delete_message_rating' => [
-            ['key' => 'chat.delete_message_rating', 'kind' => 'json', 'method' => 'DELETE', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/messages/id%201%2Fx/rating', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->deleteMessageRating('id 1/x', 'id 1/x', companyId: 'co 1'),
-        ];
-        yield 'chat.delete_message_rating#response' => [
-            ['key' => 'chat.delete_message_rating#response', 'kind' => 'json-response', 'method' => 'DELETE', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/messages/id%201%2Fx/rating', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->deleteMessageRatingWithResponse('id 1/x', 'id 1/x', companyId: 'co 1'),
-        ];
-        yield 'chat.rate' => [
-            ['key' => 'chat.rate', 'kind' => 'json', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/rating', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->rate('id 1/x', body: ChatDialogRatingBody::fromArray(self::request('chat.rate')), companyId: 'co 1'),
-        ];
-        yield 'chat.rate#response' => [
-            ['key' => 'chat.rate#response', 'kind' => 'json-response', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/rating', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->rateWithResponse('id 1/x', body: ChatDialogRatingBody::fromArray(self::request('chat.rate')), companyId: 'co 1'),
-        ];
-        yield 'chat.dismiss_rating' => [
-            ['key' => 'chat.dismiss_rating', 'kind' => 'json', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/rating/dismiss', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->dismissRating('id 1/x', companyId: 'co 1'),
-        ];
-        yield 'chat.dismiss_rating#response' => [
-            ['key' => 'chat.dismiss_rating#response', 'kind' => 'json-response', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/rating/dismiss', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->dismissRatingWithResponse('id 1/x', companyId: 'co 1'),
+        yield 'chat.download_file' => [
+            ['key' => 'chat.download_file', 'kind' => 'download', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/files/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '*/*', 'headers' => []],
+            static fn (TungoClient $c): mixed => $c->chat->downloadFile('id 1/x', 'id 1/x', companyId: 'co 1'),
         ];
         yield 'chat.stop' => [
             ['key' => 'chat.stop', 'kind' => 'json', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/stop', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
@@ -442,14 +306,6 @@ final class OperationsTest extends OperationTestCase
         yield 'chat.stop#response' => [
             ['key' => 'chat.stop#response', 'kind' => 'json-response', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/stop', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->chat->stopWithResponse('id 1/x', companyId: 'co 1'),
-        ];
-        yield 'chat.translate_thinking' => [
-            ['key' => 'chat.translate_thinking', 'kind' => 'json', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/thinking/id%201%2Fx/translate', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->translateThinking('id 1/x', 'id 1/x', companyId: 'co 1'),
-        ];
-        yield 'chat.translate_thinking#response' => [
-            ['key' => 'chat.translate_thinking#response', 'kind' => 'json-response', 'method' => 'POST', 'path' => '/v1/companies/co%201/chat/id%201%2Fx/thinking/id%201%2Fx/translate', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->translateThinkingWithResponse('id 1/x', 'id 1/x', companyId: 'co 1'),
         ];
         yield 'proposals.list' => [
             ['key' => 'proposals.list', 'kind' => 'page', 'method' => 'GET', 'path' => '/v1/companies/co%201/proposals', 'query' => 'approval_requested=true&batch_id=a%20b%2Bc%2F%D0%B4&cursor=c%201&date_from=2026-01-02&date_to=2026-01-02&kind=a%20b%2Bc%2F%D0%B4&limit=7&q=a%20b%2Bc%2F%D0%B4&source=a%20b%2Bc%2F%D0%B4&status=a%20b%2Bc%2F%D0%B4', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
@@ -486,6 +342,10 @@ final class OperationsTest extends OperationTestCase
         yield 'proposals.approve#response' => [
             ['key' => 'proposals.approve#response', 'kind' => 'json-response', 'method' => 'POST', 'path' => '/v1/companies/co%201/proposals/id%201%2Fx/approve', 'query' => '', 'auth' => 'key', 'idempotent' => true, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->proposals->approveWithResponse('id 1/x', body: ApproveRequest::fromArray(self::request('proposals.approve')), companyId: 'co 1'),
+        ];
+        yield 'proposals.export' => [
+            ['key' => 'proposals.export', 'kind' => 'download', 'method' => 'GET', 'path' => '/v1/companies/co%201/proposals/id%201%2Fx/export', 'query' => 'format=xlsx', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '*/*', 'headers' => []],
+            static fn (TungoClient $c): mixed => $c->proposals->export('id 1/x', format: GetCompanyProposalExportFormat::from('xlsx'), companyId: 'co 1'),
         ];
         yield 'proposals.reject' => [
             ['key' => 'proposals.reject', 'kind' => 'json', 'method' => 'POST', 'path' => '/v1/companies/co%201/proposals/id%201%2Fx/reject', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
@@ -550,6 +410,10 @@ final class OperationsTest extends OperationTestCase
         yield 'batches.list_events' => [
             ['key' => 'batches.list_events', 'kind' => 'sse', 'method' => 'GET', 'path' => '/v1/companies/co%201/batch/id%201%2Fx/events', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => 'text/event-stream', 'headers' => ['last-event-id' => 'h-lastEventId']],
             static fn (TungoClient $c): mixed => $c->batches->listEvents('id 1/x', lastEventId: 'h-lastEventId', companyId: 'co 1'),
+        ];
+        yield 'batches.export' => [
+            ['key' => 'batches.export', 'kind' => 'download', 'method' => 'GET', 'path' => '/v1/companies/co%201/batch/id%201%2Fx/export', 'query' => 'format=xlsx', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '*/*', 'headers' => []],
+            static fn (TungoClient $c): mixed => $c->batches->export('id 1/x', format: GetCompanyBatchExportFormat::from('xlsx'), companyId: 'co 1'),
         ];
         yield 'batches.stop' => [
             ['key' => 'batches.stop', 'kind' => 'json', 'method' => 'POST', 'path' => '/v1/companies/co%201/batch/id%201%2Fx/stop', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
@@ -823,14 +687,6 @@ final class OperationsTest extends OperationTestCase
             ['key' => 'automations.get_autonomy#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/companies/co%201/autonomy', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->automations->getAutonomyWithResponse(companyId: 'co 1'),
         ];
-        yield 'automations.put_autonomy' => [
-            ['key' => 'automations.put_autonomy', 'kind' => 'json', 'method' => 'PUT', 'path' => '/v1/companies/co%201/autonomy', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->automations->putAutonomy(body: CompanyAutonomyInput::fromArray(self::request('automations.put_autonomy')), companyId: 'co 1'),
-        ];
-        yield 'automations.put_autonomy#response' => [
-            ['key' => 'automations.put_autonomy#response', 'kind' => 'json-response', 'method' => 'PUT', 'path' => '/v1/companies/co%201/autonomy', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->automations->putAutonomyWithResponse(body: CompanyAutonomyInput::fromArray(self::request('automations.put_autonomy')), companyId: 'co 1'),
-        ];
         yield 'verification.list_keys' => [
             ['key' => 'verification.list_keys', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/public/verify-keys', 'query' => '', 'auth' => 'public', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->verification->listKeys(),
@@ -862,14 +718,6 @@ final class OperationsTest extends OperationTestCase
         yield 'verification.check#response' => [
             ['key' => 'verification.check#response', 'kind' => 'json-response', 'method' => 'POST', 'path' => '/v1/public/verify/id%201%2Fx/check', 'query' => '', 'auth' => 'public', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
             static fn (TungoClient $c): mixed => $c->verification->checkWithResponse('id 1/x', body: VerifyCheckInput::fromArray(self::request('verification.check'))),
-        ];
-        yield 'releases.list' => [
-            ['key' => 'releases.list', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/public/downloads', 'query' => '', 'auth' => 'public', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->releases->list(),
-        ];
-        yield 'releases.list#response' => [
-            ['key' => 'releases.list#response', 'kind' => 'json-response', 'method' => 'GET', 'path' => '/v1/public/downloads', 'query' => '', 'auth' => 'public', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->releases->listWithResponse(),
         ];
     }
 }
