@@ -25,9 +25,12 @@ final readonly class ProposalHeader implements \JsonSerializable
      * @param string|null $comment Комментарий документа в 1С (там же метка [AI P-…], по которой документ находится в 1С)
      * @param ProposalContract|null $contract
      * @param ProposalParty|null $counterparty
+     * @param string|null $identityDocument «По документу» расходного кассового ордера: удостоверение личности получателя
      * @param ProposalParty|null $organization
      * @param string|null $paymentPurpose Назначение платежа — у банковских документов
      * @param bool|null $pricesIncludeVat Включают ли суммы строк НДС (реквизит СуммаВключаетНДС); нет — у документа такого реквизита нет
+     * @param string|null $printName «Выдать» расходного или «Принято от» приходного кассового ордера — имя, которое печатается в ордере и по которому кассир выдаёт деньги
+     * @param list<ProposalRowParty>|null $rowParties Стороны из строк табличных частей (кроме товаров и услуг): подотчётники платёжки, поставщики авансового отчёта
      */
     public function __construct(
         public array $accounts,
@@ -40,9 +43,12 @@ final readonly class ProposalHeader implements \JsonSerializable
         public ?string $comment = null,
         public ?ProposalContract $contract = null,
         public ?ProposalParty $counterparty = null,
+        public ?string $identityDocument = null,
         public ?ProposalParty $organization = null,
         public ?string $paymentPurpose = null,
         public ?bool $pricesIncludeVat = null,
+        public ?string $printName = null,
+        public ?array $rowParties = null,
     ) {
     }
 
@@ -71,10 +77,13 @@ final readonly class ProposalHeader implements \JsonSerializable
             date: Wire::req($data, 'date', $path, Wire::asString(...)),
             documentTitle: Wire::req($data, 'document_title', $path, Wire::asString(...)),
             entitySet: Wire::req($data, 'entity_set', $path, Wire::asString(...)),
+            identityDocument: Wire::opt($data, 'identity_document', $path, Wire::asString(...)),
             net: Wire::req($data, 'net', $path, Money::fromValue(...)),
             organization: Wire::opt($data, 'organization', $path, ProposalParty::fromValue(...)),
             paymentPurpose: Wire::opt($data, 'payment_purpose', $path, Wire::asString(...)),
             pricesIncludeVat: Wire::opt($data, 'prices_include_vat', $path, Wire::asBool(...)),
+            printName: Wire::opt($data, 'print_name', $path, Wire::asString(...)),
+            rowParties: Wire::opt($data, 'row_parties', $path, static fn (mixed $v, string $p) => Wire::asList($v, $p, ProposalRowParty::fromValue(...))),
             total: Wire::req($data, 'total', $path, Money::fromValue(...)),
             vat: Wire::req($data, 'vat', $path, Money::fromValue(...)),
         );
@@ -109,6 +118,9 @@ final readonly class ProposalHeader implements \JsonSerializable
         $o['date'] = $this->date;
         $o['document_title'] = $this->documentTitle;
         $o['entity_set'] = $this->entitySet;
+        if ($this->identityDocument !== null) {
+            $o['identity_document'] = $this->identityDocument;
+        }
         $o['net'] = $this->net;
         if ($this->organization !== null) {
             $o['organization'] = $this->organization;
@@ -118,6 +130,12 @@ final readonly class ProposalHeader implements \JsonSerializable
         }
         if ($this->pricesIncludeVat !== null) {
             $o['prices_include_vat'] = $this->pricesIncludeVat;
+        }
+        if ($this->printName !== null) {
+            $o['print_name'] = $this->printName;
+        }
+        if ($this->rowParties !== null) {
+            $o['row_parties'] = Wire::list($this->rowParties);
         }
         $o['total'] = $this->total;
         $o['vat'] = $this->vat;

@@ -261,9 +261,28 @@ final class RequestTest extends TestCase
         $transport->type = 'text/event-stream';
         $transport->body = '';
         $custom->chat->createStream(new ChatMessageRequest(message: 'q'));
-        self::assertSame(12.0, $transport->seen[6]->timeout);
+        $transport->type = 'application/json';
+        $transport->body = self::json(self::sample('companies.list'));
+        $custom->companies->list();
+        // The client's timeout is for ordinary calls: cutting a chat turn would retry it into
+        // 409 idempotency_in_progress while the turn goes on and is charged.
+        self::assertSame(600.0, $transport->seen[6]->timeout, 'the client timeout does not cut a chat turn');
         self::assertSame(3.0, $transport->seen[6]->connectTimeout);
         self::assertSame(15.0, $transport->seen[7]->idleTimeout);
+        self::assertSame(12.0, $transport->seen[8]->timeout);
+
+        $chat = $this->client(transport: $transport, timeout: 12.0, chatTimeout: 300.0);
+        $transport->body = self::json(self::sample('chat.create'));
+        $chat->chat->create(new ChatMessageRequest(message: 'q'));
+        $chat->chat->create(new ChatMessageRequest(message: 'q'), options: new RequestOptions(timeout: 7.0));
+        self::assertSame(300.0, $transport->seen[9]->timeout);
+        self::assertSame(7.0, $transport->seen[10]->timeout);
+    }
+
+    public function testAZeroChatTimeoutIsRejected(): void
+    {
+        $this->expectException(ConfigError::class);
+        $this->client(chatTimeout: 0.0);
     }
 
     public function testAZeroPerRequestTimeoutIsRejected(): void

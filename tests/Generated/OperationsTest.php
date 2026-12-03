@@ -256,12 +256,12 @@ final class OperationsTest extends OperationTestCase
             static fn (TungoClient $c): mixed => $c->chat->deleteUploadWithResponse('id 1/x', companyId: 'co 1'),
         ];
         yield 'chat.put_upload_part' => [
-            ['key' => 'chat.put_upload_part', 'kind' => 'json', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/uploads/id%201%2Fx/parts/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->putUploadPart('id 1/x', 'id 1/x', companyId: 'co 1'),
+            ['key' => 'chat.put_upload_part', 'kind' => 'json', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/uploads/id%201%2Fx/parts/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => ['content-type' => 'application/octet-stream']],
+            static fn (TungoClient $c): mixed => $c->chat->putUploadPart('id 1/x', 'id 1/x', body: self::FILE_BYTES, companyId: 'co 1'),
         ];
         yield 'chat.put_upload_part#response' => [
-            ['key' => 'chat.put_upload_part#response', 'kind' => 'json-response', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/uploads/id%201%2Fx/parts/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],
-            static fn (TungoClient $c): mixed => $c->chat->putUploadPartWithResponse('id 1/x', 'id 1/x', companyId: 'co 1'),
+            ['key' => 'chat.put_upload_part#response', 'kind' => 'json-response', 'method' => 'PUT', 'path' => '/v1/companies/co%201/chat/uploads/id%201%2Fx/parts/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => ['content-type' => 'application/octet-stream']],
+            static fn (TungoClient $c): mixed => $c->chat->putUploadPartWithResponse('id 1/x', 'id 1/x', body: self::FILE_BYTES, companyId: 'co 1'),
         ];
         yield 'chat.get' => [
             ['key' => 'chat.get', 'kind' => 'json', 'method' => 'GET', 'path' => '/v1/companies/co%201/chat/id%201%2Fx', 'query' => '', 'auth' => 'key', 'idempotent' => false, 'status' => 200, 'accept' => '', 'headers' => []],

@@ -87,8 +87,13 @@ final class MockServer
     {
         /** @var array{log: list<array{method: string, target: string, path: string, query: string, headers: array<string, string>, body: string, conn: int, t: float, client_gone: bool}>} $state */
         $state = $this->control('GET', '/__log', '');
+        $log = $state['log'];
+        foreach ($log as $i => $entry) {
+            // The mock sends the bodies in base64: they can be any bytes.
+            $log[$i]['body'] = (string) base64_decode($entry['body'], true);
+        }
 
-        return $state['log'];
+        return $log;
     }
 
     /** Responses that were enqueued and not served yet. */

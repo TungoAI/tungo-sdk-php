@@ -21,6 +21,10 @@ declare(strict_types=1);
 //   close: "before"                close the connection without any response
 //   hold_ms                        keep the connection open and silent after the last chunk
 //   repeat: true                   keep serving this spec for every further request
+//
+// It is also an HTTP proxy that tunnels to itself: CONNECT is answered with
+// "200 Connection established" (neither logged nor taking a response from the
+// queue), and the requests that follow on that connection are served as usual.
 
 $server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if ($server === false) {
@@ -129,6 +133,9 @@ $simple = static function (int $status, mixed $json) use ($plan): array {
 };
 
 $handle = static function (array $request, int $connId) use (&$queue, &$log, $plan, $simple): array {
+    if ($request['method'] === 'CONNECT') {
+        return ['steps' => [[microtime(true), "HTTP/1.1 200 Connection established\r\n\r\n"]], 'after' => 'keep'];
+    }
     $path = $request['path'];
     if ($path === '/__reset') {
         $queue = [];
@@ -148,7 +155,14 @@ $handle = static function (array $request, int $connId) use (&$queue, &$log, $pl
         return $simple(200, ['pending' => count($queue)]);
     }
     if ($path === '/__log') {
-        return $simple(200, ['log' => $log, 'pending' => count($queue)]);
+        // A request body can be any bytes (a part of a file), which JSON cannot carry: base64.
+        $wire = [];
+        foreach ($log as $entry) {
+            $entry['body'] = base64_encode($entry['body']);
+            $wire[] = $entry;
+        }
+
+        return $simple(200, ['log' => $wire, 'pending' => count($queue)]);
     }
     $request['conn'] = $connId;
     $request['t'] = microtime(true);

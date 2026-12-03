@@ -51,6 +51,7 @@ final class Engine
         private readonly ?string $companyId,
         private readonly ?string $workspaceId,
         private readonly ?float $timeout,
+        private readonly ?float $chatTimeout,
         private readonly int $maxRetries,
         #[\SensitiveParameter] private readonly array $defaultHeaders,
         private readonly Transport $transport,
@@ -391,8 +392,10 @@ final class Engine
         $maxRetries = max(0, $options->maxRetries ?? $this->maxRetries);
         $request = $this->build($operation, $options, $stream);
         $hasKey = $operation->idempotencyHeader !== null && $request->hasHeader($operation->idempotencyHeader);
-        $timeout = $options->timeout ?? $this->timeout
-            ?? ($operation->longRunning ? self::LONG_RUNNING_TIMEOUT : self::DEFAULT_TIMEOUT);
+        // The client's timeout is for ordinary calls: a non-streaming chat turn has its own.
+        $timeout = $options->timeout ?? ($operation->longRunning
+            ? $this->chatTimeout ?? self::LONG_RUNNING_TIMEOUT
+            : $this->timeout ?? self::DEFAULT_TIMEOUT);
         if ($timeout <= 0) {
             throw new ValidationError('The timeout must be greater than zero');
         }

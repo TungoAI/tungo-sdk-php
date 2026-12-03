@@ -24,6 +24,8 @@ final class CurlExchange
     public int $errno = 0;
     public string $error = '';
     public float $lastActivity = 0.0;
+    /** CURLINFO_HTTP_CONNECTCODE when the current status line arrived. */
+    private int $connectCodeAtStatus = 0;
 
     public function hasData(): bool
     {
@@ -44,7 +46,11 @@ final class CurlExchange
         return $this->done || $this->lastActivity !== $mark;
     }
 
-    public function header(string $line): void
+    /**
+     * @param int $connectCode CURLINFO_HTTP_CONNECTCODE of the transfer: the status of the proxy's reply to
+     *                         CONNECT, 0 until a proxy tunnel has been set up
+     */
+    public function header(string $line, int $connectCode = 0): void
     {
         $trimmed = rtrim($line, "\r\n");
         if (preg_match('#^HTTP/\S+\s+(\d{3})(?:\s+(.*))?$#', $trimmed, $m) === 1) {
@@ -53,10 +59,20 @@ final class CurlExchange
             $this->reason = $m[2] ?? '';
             $this->headers = [];
             $this->headersDone = false;
+            $this->connectCodeAtStatus = $connectCode;
 
             return;
         }
         if ($trimmed === '') {
+            if ($this->status >= 200 && $connectCode !== 0 && $this->connectCodeAtStatus === 0) {
+                // The block that has just ended set up the proxy tunnel ("200 Connection established"):
+                // it is the proxy's reply to CONNECT, not the API's response, which comes next.
+                $this->status = 0;
+                $this->reason = '';
+                $this->headers = [];
+
+                return;
+            }
             if ($this->status >= 200) {
                 $this->headersDone = true;
             }

@@ -18,11 +18,13 @@ final readonly class ProposalParty implements \JsonSerializable
      * @param string $name Название для показа. Не нашёлся в 1С — «Контрагент не найден в 1С»
      * @param string $ref Ref_Key контрагента или организации в 1С (GUID). Показывать не нужно — это ссылка для перехода в 1С и для отладки
      * @param string|null $bin БИН/ИИН — 12 цифр (БИН у юрлица, ИИН у ИП и физлица). Нет — в 1С не заполнен
+     * @param ProposalPartyKind|string|null $kind counterparty — контрагент; individual — физическое лицо (подотчётник, работник), имя тогда «Физическое лицо не найдено в 1С», если его нет. Нет — своя организация
      */
     public function __construct(
         public string $name,
         public string $ref,
         public ?string $bin = null,
+        public ProposalPartyKind|string|null $kind = null,
     ) {
     }
 
@@ -45,6 +47,7 @@ final readonly class ProposalParty implements \JsonSerializable
 
         return new self(
             bin: Wire::opt($data, 'bin', $path, Wire::asString(...)),
+            kind: Wire::opt($data, 'kind', $path, static fn (mixed $v, string $p) => Wire::asEnum($v, $p, ProposalPartyKind::class)),
             name: Wire::req($data, 'name', $path, Wire::asString(...)),
             ref: Wire::req($data, 'ref', $path, Wire::asString(...)),
         );
@@ -68,6 +71,9 @@ final readonly class ProposalParty implements \JsonSerializable
         $o = [];
         if ($this->bin !== null) {
             $o['bin'] = $this->bin;
+        }
+        if ($this->kind !== null) {
+            $o['kind'] = $this->kind;
         }
         $o['name'] = $this->name;
         $o['ref'] = $this->ref;

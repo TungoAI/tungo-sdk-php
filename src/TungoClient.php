@@ -87,7 +87,7 @@ final class TungoClient
      * @param string|null                   $webhookSecret     secret used by verifyWebhook(); TUNGO_WEBHOOK_SECRET when null
      * @param string|null                   $companyId         default company for company-scoped methods; TUNGO_COMPANY_ID when null
      * @param string|null                   $workspaceId       default workspace for workspace-scoped methods; TUNGO_WORKSPACE_ID when null
-     * @param float|null                    $timeout           seconds for a whole request; null means 60 s, and 600 s for non-streaming chat turns
+     * @param float|null                    $timeout           seconds for a whole request; null means 60 s; not for a non-streaming chat turn ($chatTimeout)
      * @param int                           $maxRetries        retries after the first attempt (2 means up to 3 attempts)
      * @param array<string, string>         $defaultHeaders    headers added to every request
      * @param ClientInterface|null          $httpClient        any PSR-18 client to send requests with (a Guzzle client also streams; see GuzzleTransport)
@@ -99,6 +99,7 @@ final class TungoClient
      * @param float                         $streamIdleTimeout streams: seconds without any byte before TimeoutError
      * @param float                         $retryBaseDelay    first retry delay in seconds (doubles every retry)
      * @param float                         $retryMaxDelay     upper bound of the computed retry delay in seconds
+     * @param float|null                    $chatTimeout       seconds for a whole non-streaming chat turn; null means 600 s
      *
      * @throws ConfigError for an invalid option
      */
@@ -120,6 +121,7 @@ final class TungoClient
         float $streamIdleTimeout = 120.0,
         float $retryBaseDelay = 0.5,
         float $retryMaxDelay = 8.0,
+        ?float $chatTimeout = null,
     ) {
         $apiKey ??= self::env('TUNGO_API_KEY');
         $webhookSecret ??= self::env('TUNGO_WEBHOOK_SECRET');
@@ -132,6 +134,9 @@ final class TungoClient
         }
         if ($timeout !== null && $timeout <= 0) {
             throw new ConfigError('Invalid timeout: it must be greater than zero');
+        }
+        if ($chatTimeout !== null && $chatTimeout <= 0) {
+            throw new ConfigError('Invalid chatTimeout: it must be greater than zero');
         }
         if ($maxRetries < 0) {
             throw new ConfigError('Invalid maxRetries: it must not be negative');
@@ -173,6 +178,7 @@ final class TungoClient
             $companyId ?? self::env('TUNGO_COMPANY_ID'),
             $workspaceId ?? self::env('TUNGO_WORKSPACE_ID'),
             $timeout,
+            $chatTimeout,
             $maxRetries,
             $defaultHeaders,
             $transport,

@@ -19,12 +19,20 @@ final readonly class OneCStatus implements \JsonSerializable
      * @param OneCGateway|string|null $gateway Как Tungo достаёт данные 1С: odata — живая 1С через интернет; connector — коробочная 1С в офисе через программу Tungo Connector; module — через расширение «Tungo в 1С», пока у человека открыта 1С; snapshot — загруженная …
      * @param OneCStatusLastCheck|null $lastCheck Итог последней проверки; null — не проверялось или не подключена
      * @param string|null $updatedAt Когда подключение меняли, ISO 8601 UTC; null — не подключена
+     * @param OneCStatusConnector|null $connector Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета, по ключу API поля нет
+     * @param list<OneCStatusExtensionLoginItem>|null $extensionLogins Только сессии кабинета, по ключу API поля нет. Действующие входы расширения Tungo в базе подключения (свежие первыми): через программу — в той же базе, что за программой (ИдентификаторИнформационнойБазы и метка места); ч…
+     * @param bool|null $fallbackReady Только сессии кабинета, по ключу API поля нет. Через программу: есть свежий вход расширения в той же базе — пока программа не на связи, чат и одобрение того человека пойдут через расширение. Иначе false
+     * @param list<string> $explicitNulls wire names of optional properties to send as an explicit null
      */
     public function __construct(
         public bool $connected,
         public OneCGateway|string|null $gateway,
         public ?OneCStatusLastCheck $lastCheck,
         public ?string $updatedAt,
+        public ?OneCStatusConnector $connector = null,
+        public ?array $extensionLogins = null,
+        public ?bool $fallbackReady = null,
+        public array $explicitNulls = [],
     ) {
     }
 
@@ -47,9 +55,13 @@ final readonly class OneCStatus implements \JsonSerializable
 
         return new self(
             connected: Wire::req($data, 'connected', $path, Wire::asBool(...)),
+            connector: Wire::opt($data, 'connector', $path, OneCStatusConnector::fromValue(...)),
+            extensionLogins: Wire::opt($data, 'extension_logins', $path, static fn (mixed $v, string $p) => Wire::asList($v, $p, OneCStatusExtensionLoginItem::fromValue(...))),
+            fallbackReady: Wire::opt($data, 'fallback_ready', $path, Wire::asBool(...)),
             gateway: Wire::opt($data, 'gateway', $path, static fn (mixed $v, string $p) => Wire::asEnum($v, $p, OneCGateway::class)),
             lastCheck: Wire::opt($data, 'last_check', $path, OneCStatusLastCheck::fromValue(...)),
             updatedAt: Wire::opt($data, 'updated_at', $path, Wire::asString(...)),
+            explicitNulls: Wire::nulls($data, ['connector']),
         );
     }
 
@@ -70,6 +82,17 @@ final readonly class OneCStatus implements \JsonSerializable
     {
         $o = [];
         $o['connected'] = $this->connected;
+        if ($this->connector !== null) {
+            $o['connector'] = $this->connector;
+        } elseif (in_array('connector', $this->explicitNulls, true)) {
+            $o['connector'] = null;
+        }
+        if ($this->extensionLogins !== null) {
+            $o['extension_logins'] = Wire::list($this->extensionLogins);
+        }
+        if ($this->fallbackReady !== null) {
+            $o['fallback_ready'] = $this->fallbackReady;
+        }
         $o['gateway'] = $this->gateway;
         $o['last_check'] = $this->lastCheck;
         $o['updated_at'] = $this->updatedAt;

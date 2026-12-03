@@ -203,6 +203,9 @@ abstract class OperationTestCase extends TestCase
             self::assertSame(self::canonical(self::json($wanted)), self::canonical($request['body']));
         } elseif (($expectedHeaders['content-type'] ?? null) === 'application/x-test') {
             self::assertSame(self::RAW_BODY, $request['body']);
+        } elseif (($expectedHeaders['content-type'] ?? null) === 'application/octet-stream') {
+            // A part of a file (an archive upload) goes byte for byte.
+            self::assertSame(self::FILE_BYTES, $request['body']);
         } else {
             self::assertSame('', $request['body']);
         }

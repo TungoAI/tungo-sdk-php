@@ -465,6 +465,7 @@ final class ChatResource
      *
      * @param string $upload id загрузки (upl_…)
      * @param string $n Номер части с 0
+     * @param string $body the bytes of the body (a binary string), sent as they are with Content-Type application/octet-stream
      * @param string|null $companyId company id (co_...); the client's default company when null
      * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
      *
@@ -475,11 +476,12 @@ final class ChatResource
     public function putUploadPart(
         string $upload,
         string $n,
+        string $body,
         ?string $companyId = null,
         ?RequestOptions $options = null,
     ): ChatUploadPart
     {
-        return $this->putUploadPartWithResponse($upload, $n, $companyId, $options)->data;
+        return $this->putUploadPartWithResponse($upload, $n, $body, $companyId, $options)->data;
     }
 
     /**
@@ -489,6 +491,7 @@ final class ChatResource
      *
      * @param string $upload id загрузки (upl_…)
      * @param string $n Номер части с 0
+     * @param string $body the bytes of the body (a binary string), sent as they are with Content-Type application/octet-stream
      * @param string|null $companyId company id (co_...); the client's default company when null
      * @param RequestOptions|null $options per-request options: timeout, retries, headers, idempotency key, cancellation
      *
@@ -499,6 +502,7 @@ final class ChatResource
     public function putUploadPartWithResponse(
         string $upload,
         string $n,
+        string $body,
         ?string $companyId = null,
         ?RequestOptions $options = null,
     ): ApiResponse
@@ -507,6 +511,8 @@ final class ChatResource
             new Operation(
                 'PUT',
                 '/v1/companies/' . $this->engine->company($companyId) . '/chat/uploads/' . Url::segment($upload, 'upload') . '/parts/' . Url::segment($n, 'n'),
+                body: $body,
+                contentType: 'application/octet-stream',
             ),
             $options,
             ChatUploadPart::fromValue(...),

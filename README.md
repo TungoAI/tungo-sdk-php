@@ -84,7 +84,8 @@ $client = new TungoClient(
     webhookSecret: getenv('TUNGO_WEBHOOK_SECRET') ?: null, // default: TUNGO_WEBHOOK_SECRET
     companyId: 'co_01h455vb4pex5vsknk084sn02q',            // default company of company-scoped methods
     workspaceId: 'ws_01h455vb4pex5vsknk084sn02q',          // default workspace of workspace-scoped methods
-    timeout: 30.0,                                         // seconds; null means 60 s (600 s for chat turns)
+    timeout: 30.0,                                         // seconds; null means 60 s; not for a chat turn
+    chatTimeout: 300.0,                                    // seconds for a non-streaming chat turn; null means 600 s
     maxRetries: 3,
     defaultHeaders: ['X-App-Name' => 'billing'],
     // httpClient: $psr18Client,                           // any PSR-18 client; a Guzzle client also streams
@@ -425,7 +426,7 @@ The same API is available in ten languages. All SDKs are generated from one cont
 
 ## Versioning and support
 
-This library follows [Semantic Versioning](https://semver.org/). Minor and patch releases are backwards compatible: the API grows by additions, and a field or method that is to go away is first marked deprecated and kept for at least six months. Breaking changes come only in a new major version and are listed, with migration notes, in the [changelog](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md). This README describes version 2.0.0.
+This library follows [Semantic Versioning](https://semver.org/). Minor and patch releases are backwards compatible: the API grows by additions, and a field or method that is to go away is first marked deprecated and kept for at least six months. Breaking changes come only in a new major version and are listed, with migration notes, in the [changelog](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md). This README describes version 2.0.1.
 
 Questions and problems go to support in the [Tungo personal cabinet](https://app.tungo.kz). The code is generated from the API contract and a change to a generated file is overwritten by the next generation, so describe the change you need in your request rather than opening a pull request. To report a vulnerability, follow the [security policy](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md).
 

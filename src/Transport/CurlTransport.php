@@ -140,7 +140,7 @@ final class CurlTransport implements Transport
             \CURLOPT_NOSIGNAL => true,
             \CURLOPT_CONNECTTIMEOUT_MS => max(1, (int) ceil($options->connectTimeout * 1000)),
             \CURLOPT_HEADERFUNCTION => static function (\CurlHandle $handle, string $line) use ($exchange): int {
-                $exchange->header($line);
+                $exchange->header($line, (int) curl_getinfo($handle, \CURLINFO_HTTP_CONNECTCODE));
                 $exchange->lastActivity = microtime(true);
 
                 return strlen($line);
@@ -152,6 +152,11 @@ final class CurlTransport implements Transport
                 return strlen($data);
             },
         ];
+        if (\defined('CURLOPT_SUPPRESS_CONNECT_HEADERS')) {
+            // Behind an HTTPS proxy the proxy's "200 Connection established" is not the API's response:
+            // keep it out of the header callback (CurlExchange also recognises it, should it come anyway).
+            $curl[\CURLOPT_SUPPRESS_CONNECT_HEADERS] = true;
+        }
         $body = (string) $request->getBody();
         if ($body !== '' || in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
             $curl[\CURLOPT_POSTFIELDS] = $body;

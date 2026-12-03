@@ -84,7 +84,8 @@ $client = new TungoClient(
     webhookSecret: getenv('TUNGO_WEBHOOK_SECRET') ?: null, // default: TUNGO_WEBHOOK_SECRET
     companyId: 'co_01h455vb4pex5vsknk084sn02q',            // default company of company-scoped methods
     workspaceId: 'ws_01h455vb4pex5vsknk084sn02q',          // default workspace of workspace-scoped methods
-    timeout: 30.0,                                         // seconds; null means 60 s (600 s for chat turns)
+    timeout: 30.0,                                         // seconds; null means 60 s; not for a chat turn
+    chatTimeout: 300.0,                                    // seconds for a non-streaming chat turn; null means 600 s
     maxRetries: 3,
     defaultHeaders: ['X-App-Name' => 'billing'],
     // httpClient: $psr18Client,                           // any PSR-18 client; a Guzzle client also streams
@@ -425,7 +426,7 @@ $job = $client->uploadBankStatement('statement.txt', (string) file_get_contents(
 
 ## Версии и поддержка
 
-Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md). Этот README описывает версию 2.0.0.
+Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md). Этот README описывает версию 2.0.1.
 
 С вопросами и проблемами обращайтесь в поддержку в [личном кабинете Tungo](https://app.tungo.kz). Код создаётся генератором из контракта API, и правка созданного файла затирается при следующей генерации, поэтому опишите нужное изменение в обращении, а не присылайте pull request. Об уязвимости сообщайте по [политике безопасности](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md).
 

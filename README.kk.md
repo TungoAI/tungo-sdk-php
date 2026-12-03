@@ -84,7 +84,8 @@ $client = new TungoClient(
     webhookSecret: getenv('TUNGO_WEBHOOK_SECRET') ?: null, // default: TUNGO_WEBHOOK_SECRET
     companyId: 'co_01h455vb4pex5vsknk084sn02q',            // default company of company-scoped methods
     workspaceId: 'ws_01h455vb4pex5vsknk084sn02q',          // default workspace of workspace-scoped methods
-    timeout: 30.0,                                         // seconds; null means 60 s (600 s for chat turns)
+    timeout: 30.0,                                         // seconds; null means 60 s; not for a chat turn
+    chatTimeout: 300.0,                                    // seconds for a non-streaming chat turn; null means 600 s
     maxRetries: 3,
     defaultHeaders: ['X-App-Name' => 'billing'],
     // httpClient: $psr18Client,                           // any PSR-18 client; a Guzzle client also streams
@@ -425,7 +426,7 @@ Tungo платформасы API-інің келісімшартынан жас�
 
 ## Нұсқалар және қолдау
 
-Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.0 нұсқасын сипаттайды.
+Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-php/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.1 нұсқасын сипаттайды.
 
 Сұрақтар мен мәселелер бойынша [Tungo жеке кабинетіндегі](https://app.tungo.kz) қолдау қызметіне жүгініңіз. Код API келісімшартынан генератормен жасалады, ал жасалған файлға енгізілген түзету келесі генерация кезінде өшіріледі, сондықтан pull request жібермей, қажетті өзгерісті өтінішіңізде сипаттаңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-php/blob/main/SECURITY.md) бойынша хабарлаңыз.
 

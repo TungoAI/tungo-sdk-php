@@ -17,11 +17,13 @@ final readonly class ChatDialogRating implements \JsonSerializable
     /**
      * @param string $at Когда оценка поставлена или изменена, ISO 8601 UTC
      * @param string|null $comment Комментарий человека; null — без комментария
+     * @param string|null $reason Что было не так — ключ причины из GET …/chat/rating-options (только у оценки 1–3); null — не указано
      * @param int $score Оценка разговора: от 1 (плохо) до 5 (отлично)
      */
     public function __construct(
         public string $at,
         public ?string $comment,
+        public ?string $reason,
         public int $score,
     ) {
     }
@@ -46,6 +48,7 @@ final readonly class ChatDialogRating implements \JsonSerializable
         return new self(
             at: Wire::req($data, 'at', $path, Wire::asString(...)),
             comment: Wire::opt($data, 'comment', $path, Wire::asString(...)),
+            reason: Wire::opt($data, 'reason', $path, Wire::asString(...)),
             score: Wire::req($data, 'score', $path, Wire::asInt(...)),
         );
     }
@@ -68,6 +71,7 @@ final readonly class ChatDialogRating implements \JsonSerializable
         $o = [];
         $o['at'] = $this->at;
         $o['comment'] = $this->comment;
+        $o['reason'] = $this->reason;
         $o['score'] = $this->score;
 
         return (object) $o;

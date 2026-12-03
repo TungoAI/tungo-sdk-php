@@ -16,7 +16,7 @@ final readonly class IsnaSummaryDownload implements \JsonSerializable
 {
     /**
      * @param string $button Подпись кнопки скачивания
-     * @param string $screen Адрес экрана формы в приложении Tungo (/reporting/form?form=…&period=…)
+     * @param string $screen Адрес экрана формы в приложении Tungo (/c/co_…/reporting/form?form=…&period=…)
      */
     public function __construct(
         public string $button,

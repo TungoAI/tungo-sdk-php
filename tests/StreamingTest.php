@@ -10,6 +10,7 @@ use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\CurlHandler;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\HandlerStack;
+use Http\Discovery\Psr17FactoryDiscovery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tungo\Sdk\CancellationToken;
 use Tungo\Sdk\Error\ApiError;
@@ -18,6 +19,7 @@ use Tungo\Sdk\Error\ConnectionError;
 use Tungo\Sdk\Error\DecodeError;
 use Tungo\Sdk\Error\LimitError;
 use Tungo\Sdk\Error\NotFoundError;
+use Tungo\Sdk\Error\PaymentRequiredError;
 use Tungo\Sdk\Error\TimeoutError;
 use Tungo\Sdk\Error\TungoError;
 use Tungo\Sdk\Model\ChatAnswerRequest;
@@ -28,6 +30,7 @@ use Tungo\Sdk\Model\ChatEventUnknown;
 use Tungo\Sdk\Model\ChatMessageRequest;
 use Tungo\Sdk\RequestOptions;
 use Tungo\Sdk\Streaming\ChatStream;
+use Tungo\Sdk\Transport\CurlTransport;
 use Tungo\Sdk\Tests\Support\TestCase;
 use Tungo\Sdk\Transport\GuzzleTransport;
 use Tungo\Sdk\TungoClient;
@@ -340,6 +343,89 @@ final class StreamingTest extends TestCase
         self::assertSame('GET', $request['method']);
         self::assertSame('turn=4', $request['query']);
         self::assertSame('text/event-stream', $request['headers']['accept'] ?? null);
+    }
+
+    /** @return array<string, array{0: array<int, mixed>}> */
+    public static function proxyTunnels(): array
+    {
+        return [
+            'curl options of the transport' => [[]],
+            // Even when the caller turns the suppression back on, the reply of the proxy is not the API's response.
+            'the proxy reply passed to the header callback' => [[\CURLOPT_SUPPRESS_CONNECT_HEADERS => false]],
+        ];
+    }
+
+    /**
+     * Through an HTTPS proxy curl first gets "200 Connection established" from the proxy. That is not the
+     * response of the API: the stream must wait for the API's own status and headers.
+     *
+     * @param array<int, mixed> $extra
+     */
+    #[DataProvider('proxyTunnels')]
+    public function testAStreamThroughAProxyTunnelGetsTheResponseOfTheApi(array $extra): void
+    {
+        $this->enqueue(['status' => 200, 'headers' => self::HEADERS, 'delay_ms' => 300, 'chunks' => [['data' => self::text('через прокси') . self::done()]]]);
+        $stream = $this->viaProxy($extra)->chat->createStream(new ChatMessageRequest(message: 'q'));
+        self::assertSame(200, $stream->status);
+        self::assertSame('dlg_1', $stream->dialogId());
+        self::assertSame('req_stream_1', $stream->requestId);
+        self::assertSame('через прокси', $stream->accumulate()->text);
+        self::assertSame('/v1/companies/co_test/chat', $this->onlyRequest()['path']);
+    }
+
+    /** @param array<int, mixed> $extra */
+    #[DataProvider('proxyTunnels')]
+    public function testAnErrorStatusBehindAProxyTunnelIsTheTypedErrorAndIsRetried(array $extra): void
+    {
+        $this->enqueue(
+            ['status' => 429, 'headers' => ['Content-Type' => 'application/json', 'Retry-After' => '0'], 'delay_ms' => 200, 'body' => self::errorBody('limit_error')],
+            ['status' => 200, 'headers' => self::HEADERS, 'chunks' => [['data' => self::text('ok') . self::done()]]],
+            ['status' => 402, 'headers' => ['Content-Type' => 'application/json'], 'delay_ms' => 200, 'body' => self::errorBody('payment_required_error', 'Пополните баланс', 'insufficient_balance')],
+        );
+        $client = $this->viaProxy($extra);
+        self::assertSame('ok', $client->chat->createStream(new ChatMessageRequest(message: 'q'))->accumulate()->text);
+        self::assertCount(2, $this->requests(), 'the 429 behind the proxy was not retried');
+        try {
+            $client->chat->createStream(new ChatMessageRequest(message: 'q'));
+            self::fail('must raise');
+        } catch (PaymentRequiredError $e) {
+            self::assertSame(402, $e->status);
+            self::assertSame('insufficient_balance', $e->errorCode);
+        }
+    }
+
+    /** @param array<int, mixed> $extra */
+    #[DataProvider('proxyTunnels')]
+    public function testABufferedCallThroughAProxyTunnelStillWorks(array $extra): void
+    {
+        $this->enqueue(['status' => 404, 'headers' => ['Content-Type' => 'application/json'], 'body' => self::errorBody('not_found_error', 'Диалог не найден', 'dialog_not_found')]);
+        $this->expectException(NotFoundError::class);
+        $this->viaProxy($extra)->chat->get('dlg_1');
+    }
+
+    /**
+     * The built-in transport behind an HTTP proxy that tunnels (CONNECT) to the mock server, as for an HTTPS
+     * API behind a corporate proxy.
+     *
+     * @param array<int, mixed> $extra
+     */
+    private function viaProxy(array $extra): TungoClient
+    {
+        $options = [
+            \CURLOPT_PROXY => $this->mock->url,
+            \CURLOPT_HTTPPROXYTUNNEL => true,
+            // The suite's NO_PROXY would otherwise send local requests around the proxy.
+            \CURLOPT_NOPROXY => '',
+        ];
+        foreach ($extra as $option => $value) {
+            $options[$option] = $value;
+        }
+
+        return $this->client(transport: new CurlTransport(
+            Psr17FactoryDiscovery::findResponseFactory(),
+            Psr17FactoryDiscovery::findStreamFactory(),
+            $options,
+        ));
     }
 
     private function via(string $transport): TungoClient
